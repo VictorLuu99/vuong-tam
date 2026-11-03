@@ -19,9 +19,15 @@ import {
   Download,
   Pause,
   Play,
+  Sparkles,
 } from "lucide-react";
 import { wedding, milestones } from "./content";
 import "./style.css";
+import {
+  AmbientCelebration,
+  CelebrationCanvas,
+  celebrate,
+} from "./MotionEffects";
 
 const fmtDate = (date) =>
   new Intl.DateTimeFormat("vi-VN", {
@@ -34,6 +40,20 @@ const fmtDate = (date) =>
 const initials = (name) => name.trim().split(/\s+/).at(-1)?.[0] || "♡";
 function App() {
   const config = wedding;
+  const [effectsOn, setEffectsOn] = useState(true);
+  const [reducedMotion, setReducedMotion] = useState(
+    () => matchMedia("(prefers-reduced-motion: reduce)").matches,
+  );
+  useEffect(() => {
+    const preference = matchMedia("(prefers-reduced-motion: reduce)");
+    const changed = () => setReducedMotion(preference.matches);
+    preference.addEventListener("change", changed);
+    return () => preference.removeEventListener("change", changed);
+  }, []);
+  useEffect(() => {
+    document.documentElement.dataset.effects =
+      effectsOn && !reducedMotion ? "on" : "off";
+  }, [effectsOn, reducedMotion]);
   const [menu, setMenu] = useState(false),
     [modal, setModal] = useState(null),
     [photo, setPhoto] = useState(0),
@@ -259,7 +279,12 @@ function App() {
             <h1>
               Một đời,
               <br />
-              <em>bên nhau.</em>
+              <em>
+                bên nhau.
+                <span className="title-twinkle" aria-hidden="true">
+                  ✧
+                </span>
+              </em>
             </h1>
             <p>Một lời mời nhỏ, cho ngày hạnh phúc thật lớn.</p>
             <button
@@ -309,6 +334,18 @@ function App() {
           <div className="intro-sign" data-reveal>
             {config.groom} <span>&</span> {config.bride}
           </div>
+          <button
+            className="love-note-button"
+            onClick={(e) => {
+              celebrate(e.currentTarget);
+              if (!effectsOn || reducedMotion)
+                notify("Một chút yêu thương dành cho chúng mình ♡");
+            }}
+          >
+            <Heart size={17} strokeWidth={1.4} />
+            <span>Thả một chút yêu</span>
+            <Sparkles size={14} />
+          </button>
           <span className="section-number">01 / OUR LITTLE FOREVER</span>
         </section>
         <section id="story" className="story section-pad">
@@ -504,7 +541,10 @@ function App() {
                   <button
                     className="gift-trigger"
                     aria-label={`Mở hộp quà mừng ${family.label.toLowerCase()}`}
-                    onClick={() => setModal(`gift-${family.id}`)}
+                    onClick={(e) => {
+                      celebrate(e.currentTarget, "flowers");
+                      setModal(`gift-${family.id}`);
+                    }}
                   >
                     <span className="gift-icon">
                       <Gift size={30} strokeWidth={1.3} />
@@ -560,6 +600,7 @@ function App() {
                   createdAt: new Date().toISOString(),
                 });
                 localStorage.setItem("wedding-rsvps", JSON.stringify(list));
+                celebrate(e.currentTarget, "flowers");
                 setRsvp(true);
               } catch {
                 notify("Trình duyệt chưa lưu được. Vui lòng thử lại.");
@@ -662,7 +703,24 @@ function App() {
           notify("Không tải được bài hát. Bạn thử lại khi có kết nối nhé.");
         }}
       />
+      <AmbientCelebration enabled={effectsOn && !reducedMotion} />
+      <CelebrationCanvas enabled={effectsOn && !reducedMotion} />
       <div className="floating-tools" inert={modal ? true : undefined}>
+        {!reducedMotion && (
+          <button
+            className="effects-button"
+            onClick={() => setEffectsOn((value) => !value)}
+            aria-label={
+              effectsOn ? "Tắt hiệu ứng lấp lánh" : "Bật hiệu ứng lấp lánh"
+            }
+            aria-pressed={effectsOn}
+            title={
+              effectsOn ? "Tắt hiệu ứng lấp lánh" : "Bật hiệu ứng lấp lánh"
+            }
+          >
+            <Sparkles size={18} />
+          </button>
+        )}
         <button
           className={`music-button ${playing ? "playing" : ""}`}
           onClick={toggleMusic}
@@ -785,8 +843,9 @@ function App() {
                   <div className="envelope-lines" />
                   <button
                     className="wax-seal"
-                    onClick={() => {
+                    onClick={(e) => {
                       setOpened(true);
+                      celebrate(e.currentTarget, "flowers");
                     }}
                     aria-label="Mở niêm phong thiệp"
                   >
