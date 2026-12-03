@@ -56,7 +56,7 @@ Tên website: **Quang Vượng & Thanh Tâm — Một đời, bên nhau**.
 - Production branch: `main`
 - Output: `dist`
 - Deployment đầu tiên: https://ceb3c37d.vuong-tam.pages.dev
-- Phát hành bản mới qua Git theo hướng dẫn trong [AGENTS.md](AGENTS.md).
+- Phát hành bản mới bằng `npm run deploy` theo hướng dẫn trong [AGENTS.md](AGENTS.md).
 
 Đây là bản chia sẻ đầu tiên, vẫn dùng ảnh minh họa; câu chuyện và giờ tổ chức đang dự kiến 10h sáng. RSVP vẫn chỉ lưu trên trình duyệt, chưa kết nối backend. Giữ `noindex,nofollow` trong giai đoạn hoàn thiện; đây không phải cơ chế bảo vệ truy cập. Tài nguyên tĩnh được đưa cùng Pages; chưa tạo bucket R2.
 
@@ -79,7 +79,7 @@ git log --oneline
 git diff
 ```
 
-Khi có yêu cầu phát hành, build, commit bản đã duyệt và push lên `main`, sau đó kiểm tra phiên bản trên website công khai.
+Commit và push lên `main` để lưu mã nguồn. Khi có yêu cầu phát hành, chạy `npm run deploy` rồi kiểm tra phiên bản trên website công khai.
 
 ## Bản thiết kế local đang chờ duyệt
 
