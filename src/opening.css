@@ -1,4 +1,10 @@
 .opening-curtain {
+  --intro-cat-size: clamp(86px, 10vw, 136px);
+  --intro-cat-bottom: max(8px, 3vh, env(safe-area-inset-bottom));
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  padding: max(16px, env(safe-area-inset-top)) 0
+    calc(var(--intro-cat-size) + var(--intro-cat-bottom) + 20px);
   position: fixed;
   inset: 0;
   z-index: 200;
@@ -47,12 +53,10 @@
   transition: opacity 0.7s ease;
 }
 .curtain-card {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  max-height: calc(100% - 32px);
+  position: relative;
+  place-self: center;
+  max-height: 100%;
   overflow-y: auto;
-  transform: translate(-50%, -50%);
   width: min(480px, calc(100% - 52px));
   padding: 45px 28px;
   text-align: center;
@@ -152,10 +156,10 @@
 .curtain-knot {
   position: absolute;
   left: 0;
-  bottom: clamp(5px, 4vh, 45px);
+  bottom: var(--intro-cat-bottom);
   z-index: 1;
-  width: 42px;
-  height: 60px;
+  width: calc(33px + var(--intro-cat-size));
+  height: var(--intro-cat-size);
 }
 .curtain-cord {
   position: absolute;
@@ -180,11 +184,11 @@
   border-radius: 50%;
 }
 .curtain-pull { position: absolute; left: 33px; bottom: 0; }
-.curtain-pull .wedding-cat { --cat-size: clamp(86px, 10vw, 136px); }
+.curtain-pull .wedding-cat { --cat-size: var(--intro-cat-size); }
 .is-opening .curtain-pull .wedding-cat { animation: cat-gait .42s steps(1) infinite; }
 .is-opening .curtain-card {
   opacity: 0;
-  transform: translate(-50%, -50%) scale(0.94);
+  transform: scale(0.94);
   pointer-events: none;
 }
 .is-opening .curtain-seam {
@@ -251,8 +255,6 @@
 
 @media (max-height: 690px) {
   .curtain-card {
-    top: calc(50% - 29px);
-    max-height: calc(100% - 96px);
     padding-top: 18px;
     padding-bottom: 18px;
   }
@@ -262,6 +264,10 @@
     margin: 10px auto;
   }
   .curtain-rule { margin: 12px auto; }
-  .curtain-knot { bottom: 4px; }
-  .curtain-pull .wedding-cat { --cat-size: 64px; }
+  .opening-curtain { --intro-cat-size: 64px; }
+}
+
+@media (min-width: 1024px) {
+  .opening-curtain { padding-bottom: max(16px, env(safe-area-inset-bottom)); }
+  .curtain-knot { left: auto; right: 6vw; }
 }
