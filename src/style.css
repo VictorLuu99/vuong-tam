@@ -6,7 +6,7 @@
   --line: #d8dbd0;
   --muted: #777c70;
   --serif: "Cormorant Garamond", Georgia, serif;
-  --sans: "Be Vietnam Pro", sans-serif;
+  --sans: "Cormorant Garamond", Georgia, serif;
   font-family: var(--sans);
   color: var(--ink);
   background: var(--paper);
@@ -1714,14 +1714,6 @@ footer {
   margin: 0;
   max-width: 310px;
 }
-.family-map {
-  display: block;
-  width: 100%;
-  height: 280px;
-  border: 0;
-  background: var(--tint);
-  margin: 0 0 22px;
-}
 .family-actions {
   display: flex;
   width: 100%;
@@ -1767,9 +1759,6 @@ footer {
     gap: 12px;
     font-size: 7px;
     letter-spacing: 1px;
-  }
-  .family-map {
-    height: 250px;
   }
   .family-actions .text-button {
     font-size: 10px;
@@ -1979,9 +1968,6 @@ textarea {
     letter-spacing: 0.7px;
     gap: 8px;
   }
-  .family-map {
-    height: 220px;
-  }
   .rsvp-form {
     padding: 24px 16px;
   }
@@ -2109,7 +2095,7 @@ textarea {
 }
 .hero-slide {
   opacity: 0;
-  transition: opacity 1.8s ease-in-out;
+  transition: opacity 0.7s ease-in-out;
   pointer-events: none;
 }
 .hero-slide.is-active {
@@ -2436,4 +2422,201 @@ textarea {
   margin: 10px 10px -54px auto;
   background: var(--paper);
   border-radius: 50%;
+}
+
+/* One typeface throughout; hierarchy comes from size, weight and italics. */
+body {
+  font-size: 17px;
+}
+p {
+  font-size: 17px;
+  line-height: 1.7;
+}
+.eyebrow {
+  font-size: 12px;
+  letter-spacing: 2px;
+}
+.nav {
+  font-size: 16px;
+}
+.button,
+.text-button {
+  font-size: 16px;
+}
+.tiny-note {
+  font-size: 13px;
+}
+.hero-content > p {
+  font-size: 17px;
+}
+.hero-names small {
+  font-size: 13px;
+}
+.hero-top,
+.scroll-cue {
+  font-size: 10px;
+}
+.intro-copy,
+.story-copy > p {
+  font-size: 17px;
+}
+.timeline p,
+.timeline small {
+  font-size: 14px;
+}
+.section-heading p {
+  font-size: 16px;
+}
+.family-address p,
+.family-card .lunar-date,
+.time-pending {
+  font-size: 16px;
+}
+.family-role,
+.family-intro {
+  font-size: 12px;
+}
+.rsvp-copy > p {
+  font-size: 17px;
+}
+.rsvp-form label {
+  font-size: 15px;
+}
+input,
+select,
+textarea {
+  font-size: 17px;
+}
+.form-note,
+.footer-top p,
+.footer-bottom button {
+  font-size: 13px;
+}
+.footer-bottom {
+  font-size: 10px;
+}
+.music-button {
+  font-size: 14px;
+}
+.gift-bank-info dt,
+.gift-account-label {
+  font-size: 14px;
+}
+.gift-bank-info dd {
+  font-size: 17px;
+}
+.gift-bank-info dd small,
+.qr-help,
+.gift-intro {
+  font-size: 14px;
+}
+.gift-trigger .eyebrow {
+  font-size: 10px;
+}
+.gift-trigger small,
+.family-gift > p {
+  font-size: 14px;
+}
+.gift-details > .text-button {
+  font-size: 15px;
+}
+.calendar-date-note {
+  font-size: 17px;
+}
+.calendar-time-note {
+  font-size: 13px;
+}
+.wedding-calendar td {
+  font-size: 17px;
+}
+.wedding-calendar th {
+  font-size: 13px;
+}
+.invitation-letter p,
+.invitation-families p {
+  font-size: 15px;
+}
+.invitation-letter .eyebrow {
+  font-size: 12px;
+}
+.love-note-button {
+  font-size: 16px !important;
+}
+@media (max-width: 700px) {
+  .eyebrow {
+    font-size: 11px;
+  }
+  .hero .eyebrow {
+    font-size: 10px;
+  }
+  .hero-content > p {
+    font-size: 15px;
+    max-width: 260px;
+  }
+  .hero .button {
+    font-size: 14px;
+  }
+  .hero-names small {
+    font-size: 12px;
+  }
+  .hero-top {
+    font-size: 8px;
+    letter-spacing: 0.8px;
+  }
+  .intro-copy,
+  .story-copy > p,
+  .section-heading p,
+  .celebration .center > p,
+  .rsvp-copy > p {
+    font-size: 16px;
+  }
+  .family-address p,
+  .family-card .lunar-date {
+    font-size: 15px;
+  }
+  .family-intro {
+    font-size: 10px;
+    letter-spacing: 1px;
+  }
+  .family-actions .text-button {
+    font-size: 14px;
+  }
+  .gift-trigger .eyebrow {
+    font-size: 9px;
+  }
+  .gift-bank-info dd {
+    font-size: 15px;
+  }
+  .gift-trigger small,
+  .family-gift > p {
+    font-size: 13px;
+  }
+  .rsvp-form label {
+    font-size: 15px;
+  }
+  .footer-top p {
+    font-size: 14px;
+  }
+  .footer-bottom {
+    font-size: 9px;
+  }
+  .footer-bottom button {
+    font-size: 12px;
+  }
+  .calendar-date-note {
+    font-size: 16px;
+  }
+  .invitation-families p {
+    font-size: 14px;
+  }
+  .invitation-letter p {
+    font-size: 14px;
+  }
+}
+
+.curtain-kicker,
+.hero-content > p,
+.envelope-front > .eyebrow,
+.invitation-letter p {
+  overflow-wrap: anywhere;
 }

@@ -508,3 +508,84 @@
     display: none !important;
   }
 }
+/* Every block lands with a short, spring-like impact when it enters the view. */
+[data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 48px, 0) scale(0.93);
+  transform-origin: 50% 20%;
+  transition: none !important;
+  backface-visibility: hidden;
+}
+[data-reveal].visible {
+  animation: component-impact 0.85s var(--reveal-delay, 0ms) both;
+  transform: translate3d(0, 0, 0);
+  opacity: 1;
+}
+[data-reveal]:focus-within {
+  opacity: 1;
+  transform: none;
+  animation: none;
+}
+@keyframes component-impact {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 48px, 0) scale(0.93);
+  }
+  45% {
+    opacity: 1;
+    transform: translate3d(0, -10px, 0) scale(1.018);
+  }
+  68% {
+    opacity: 1;
+    transform: translate3d(0, 4px, 0) scale(0.992);
+  }
+  85% {
+    opacity: 1;
+    transform: translate3d(0, -2px, 0) scale(1.004);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+.family-actions {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+@media (max-width: 700px) {
+  [data-reveal].visible {
+    animation-name: component-impact-mobile;
+  }
+  @keyframes component-impact-mobile {
+    0% {
+      opacity: 0;
+      transform: translate3d(0, 32px, 0) scale(0.95);
+    }
+    48% {
+      opacity: 1;
+      transform: translate3d(0, -7px, 0) scale(1.008);
+    }
+    73% {
+      opacity: 1;
+      transform: translate3d(0, 3px, 0) scale(0.997);
+    }
+    100% {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+  }
+}
+:root[data-effects="off"] [data-reveal] {
+  opacity: 1;
+  transform: none;
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal],
+  [data-reveal].visible {
+    opacity: 1;
+    transform: none;
+    animation: none !important;
+  }
+}

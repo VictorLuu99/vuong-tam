@@ -1,5 +1,12 @@
 {
   "name": "vuong-tam",
   "pages_build_output_dir": "./dist",
-  "compatibility_date": "2026-11-03"
+  "compatibility_date": "2026-11-03",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "vuong-tam-invitations",
+      "database_id": "df0b05ca-7f64-4a6a-b3e9-770d389e5dee"
+    }
+  ]
 }

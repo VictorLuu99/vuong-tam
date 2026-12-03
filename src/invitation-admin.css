@@ -1,0 +1,11 @@
+.invite-admin { max-width: 52rem; margin: auto; padding: 3rem 1.25rem; overflow-wrap: anywhere; }
+.invite-admin h1, .invite-admin h2 { margin-bottom: 1rem; }
+.invite-admin fieldset, .invite-admin li { border: 1px solid #dbd1c5; padding: 1rem; border-radius: .5rem; }
+.invite-admin fieldset { display: grid; gap: 1rem; }
+.invite-admin label { display: grid; gap: .4rem; }
+.invite-admin input, .invite-admin select, .invite-admin button { font: inherit; padding: .55rem .8rem; border: 1px solid #8c7a68; border-radius: .3rem; }
+.invite-admin button { background: #48392f; color: white; cursor: pointer; }
+.invite-admin ul { display: grid; gap: .75rem; padding: 0; margin-bottom: 1rem; }
+.invite-admin li { display: flex; gap: .75rem; align-items: center; flex-wrap: wrap; }
+.invite-admin strong { flex-basis: 100%; }
+.invite-admin [role="status"] { margin: 1rem 0; }

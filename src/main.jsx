@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
   ArrowUpRight,
@@ -21,8 +21,10 @@ import {
   Play,
   Sparkles,
 } from "lucide-react";
-import { wedding, milestones } from "./content";
+import { wedding } from "./content";
+import StoryBook from "./StoryBook";
 import "./style.css";
+import OpeningCurtain from "./OpeningCurtain";
 import {
   AmbientCelebration,
   CelebrationCanvas,
@@ -40,6 +42,22 @@ const fmtDate = (date) =>
 const initials = (name) => name.trim().split(/\s+/).at(-1)?.[0] || "♡";
 function App() {
   const config = wedding;
+  const [recipient] = useState(() => {
+    const params = new URLSearchParams(window.location.search);
+    return params.get("friend")?.trim() || params.get("group")?.trim() || "";
+  });
+  const greeting = recipient ? `Trân trọng kính mời ${recipient}` : "";
+  const [introVisible, setIntroVisible] = useState(true);
+  const finishIntro = useCallback(() => {
+    setIntroVisible(false);
+    window.scrollTo({ top: 0, behavior: "instant" });
+    requestAnimationFrame(() =>
+      document.querySelector(".brand")?.focus({ preventScroll: true }),
+    );
+  }, []);
+  const [galleryPage, setGalleryPage] = useState(0);
+  const galleryPageSize = 10;
+  const galleryPages = Math.ceil(config.gallery.length / galleryPageSize);
   const [effectsOn, setEffectsOn] = useState(true);
   const [reducedMotion, setReducedMotion] = useState(
     () => matchMedia("(prefers-reduced-motion: reduce)").matches,
@@ -99,19 +117,34 @@ function App() {
     return () => clearInterval(timer);
   }, [config.date, config.time]);
   useEffect(() => {
-    const io = new IntersectionObserver(
-      (entries) =>
-        entries.forEach((e) => {
-          if (e.isIntersecting) {
-            e.target.classList.add("visible");
-            io.unobserve(e.target);
-          }
-        }),
-      { threshold: 0.12 },
+    if (introVisible) return;
+    const elements = [...document.querySelectorAll("[data-reveal]")];
+    if (reducedMotion || !effectsOn) {
+      elements.forEach((el) => el.classList.add("visible"));
+      return;
+    }
+    elements.forEach((el) => {
+      const siblings = [...el.parentElement.children].filter((child) =>
+        child.hasAttribute("data-reveal"),
+      );
+      el.style.setProperty(
+        "--reveal-delay",
+        `${Math.min(siblings.indexOf(el) * 85, 255)}ms`,
+      );
+    });
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) entry.target.classList.add("visible");
+          else if (!entry.target.contains(document.activeElement))
+            entry.target.classList.remove("visible");
+        });
+      },
+      { threshold: 0, rootMargin: "0px 0px -18px 0px" },
     );
-    document.querySelectorAll("[data-reveal]").forEach((el) => io.observe(el));
-    return () => io.disconnect();
-  }, []);
+    elements.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, [introVisible, reducedMotion, effectsOn, galleryPage]);
   useEffect(() => {
     if (!modal) return;
     returnFocus.current = document.activeElement;
@@ -156,19 +189,21 @@ function App() {
       returnFocus.current?.focus();
     };
   }, [modal, config.gallery.length]);
-  async function toggleMusic() {
+  const startMusic = useCallback(async () => {
     const player = audio.current;
-    if (!player) return;
-    if (!player.paused) {
-      player.pause();
-      return;
-    }
+    if (!player || !player.paused) return;
     player.volume = 0.6;
     try {
       await player.play();
-    } catch {
-      notify("Chưa phát được nhạc. Bạn chạm nút nhạc để thử lại nhé.");
+    } catch (error) {
+      if (error.name !== "AbortError") {
+        setToast("Chưa phát được nhạc. Bạn chạm nút nhạc để thử lại nhé.");
+      }
     }
+  }, []);
+  function toggleMusic() {
+    if (audio.current?.paused) void startMusic();
+    else audio.current?.pause();
   }
   function calendar(family) {
     const esc = (x) =>
@@ -229,10 +264,17 @@ function App() {
   ];
   return (
     <>
-      <a className="skip-link" href="#main">
+      <a
+        className="skip-link"
+        href="#main"
+        inert={introVisible ? true : undefined}
+      >
         Đến nội dung
       </a>
-      <header className="header" inert={modal ? true : undefined}>
+      <header
+        className="header"
+        inert={modal || introVisible ? true : undefined}
+      >
         <a className="brand" href="#" aria-label="Trang đầu">
           <span className="monogram">
             {monogram[0]}
@@ -263,11 +305,11 @@ function App() {
           {menu ? <X /> : <Menu />}
         </button>
       </header>
-      <main id="main" inert={modal ? true : undefined}>
+      <main id="main" inert={modal || introVisible ? true : undefined}>
         <section className="hero" aria-label="Lời mời cưới">
           <HeroSlideshow
             slides={config.heroSlides}
-            suspended={Boolean(modal)}
+            suspended={Boolean(modal) || introVisible}
           />
           <div className="hero-shade" />
           <div className="hero-top">
@@ -286,7 +328,7 @@ function App() {
                 </span>
               </em>
             </h1>
-            <p>Một lời mời nhỏ, cho ngày hạnh phúc thật lớn.</p>
+            <p>{greeting || "Một lời mời nhỏ, cho ngày hạnh phúc thật lớn."}</p>
             <button
               className="button ivory"
               onClick={() => {
@@ -307,88 +349,14 @@ function App() {
                 {config.location}
               </small>
             </div>
-            <a className="scroll-cue" href="#intro">
+            <a className="scroll-cue" href="#story">
               <span>CUỘN ĐỂ KHÁM PHÁ</span>
               <ArrowDown size={20} />
             </a>
           </div>
           <span className="side-caption">CHAPTER ONE OF FOREVER</span>
         </section>
-        <section id="intro" className="intro section-pad">
-          <div className="flower-mark" data-reveal>
-            <Flower2 size={38} strokeWidth={1} />
-          </div>
-          <span className="eyebrow" data-reveal>
-            YOU, ME & ALL THE LITTLE THINGS
-          </span>
-          <h2 data-reveal>
-            Chẳng cần một tình yêu hoàn hảo.
-            <br />
-            Chỉ cần <em>mình có nhau.</em>
-          </h2>
-          <p className="intro-copy" data-reveal>
-            {config.quote}
-            <br />
-            Và sẽ thật trọn vẹn, nếu ngày ấy có bạn ở bên.
-          </p>
-          <div className="intro-sign" data-reveal>
-            {config.groom} <span>&</span> {config.bride}
-          </div>
-          <button
-            className="love-note-button"
-            onClick={(e) => {
-              celebrate(e.currentTarget);
-              if (!effectsOn || reducedMotion)
-                notify("Một chút yêu thương dành cho chúng mình ♡");
-            }}
-          >
-            <Heart size={17} strokeWidth={1.4} />
-            <span>Thả một chút yêu</span>
-            <Sparkles size={14} />
-          </button>
-          <span className="section-number">01 / OUR LITTLE FOREVER</span>
-        </section>
-        <section id="story" className="story section-pad">
-          <div className="story-visual" data-reveal>
-            <div className="story-frame">
-              <img
-                src={config.storyImage}
-                alt="Một khoảnh khắc tình yêu — ảnh minh họa"
-                loading="lazy"
-              />
-            </div>
-            <span className="photo-note">It was always you.</span>
-            <div className="round-stamp">
-              <span>TOGETHER IS</span>
-              <Heart size={27} strokeWidth={1} />
-              <span>A BEAUTIFUL PLACE</span>
-            </div>
-          </div>
-          <div className="story-copy" data-reveal>
-            <span className="eyebrow">OUR STORY</span>
-            <h2>
-              Từ một lần gặp gỡ,
-              <br />
-              đến <em>một đời thương.</em>
-            </h2>
-            <p>
-              {config.story ||
-                "Câu chuyện của chúng mình sẽ được viết tiếp tại đây. Hẹn bạn cùng đọc những kỷ niệm đẹp nhé."}
-            </p>
-            {milestones.length > 0 && (
-              <div className="timeline">
-                {milestones.map((m, i) => (
-                  <article key={m.year}>
-                    <span className="timeline-dot" />
-                    <small>{m.year}</small>
-                    <h3>{m.title}</h3>
-                    <p>{m.text}</p>
-                  </article>
-                ))}
-              </div>
-            )}
-          </div>
-        </section>
+        <StoryBook suspended={introVisible || Boolean(modal)} />
         <section className="countdown section-pad">
           <span className="eyebrow" data-reveal>
             EVERY SECOND, CLOSER TO YOU
@@ -397,6 +365,7 @@ function App() {
             Đếm từng nhịp <em>yêu thương.</em>
           </h2>
           <div
+            data-reveal
             className="countdown-digits"
             aria-label="Đếm ngược đến ngày cưới"
           >
@@ -430,39 +399,82 @@ function App() {
               Những khoảnh khắc trở thành mãi mãi.
             </p>
           </div>
-          <div className="gallery">
-            {config.gallery.map((src, i) => (
+          <div
+            className={`gallery album-grid album-mosaic mosaic-page-${galleryPage % 2}`}
+          >
+            {config.gallery
+              .slice(
+                galleryPage * galleryPageSize,
+                (galleryPage + 1) * galleryPageSize,
+              )
+              .map((item, i) => (
+                <button
+                  className="gallery-item"
+                  style={{ gridArea: String.fromCharCode(97 + i) }}
+                  data-reveal
+                  key={item.id}
+                  onClick={() => {
+                    setPhoto(galleryPage * galleryPageSize + i);
+                    setModal("gallery");
+                  }}
+                  aria-label={`Xem ảnh ${galleryPage * galleryPageSize + i + 1} phóng to`}
+                >
+                  <img
+                    src={item.src}
+                    loading="lazy"
+                    alt={item.caption}
+                    style={{ objectPosition: item.position }}
+                  />
+                  <span className="gallery-overlay">
+                    <span className="album-photo-label">
+                      <span className="album-photo-number">
+                        {String(galleryPage * galleryPageSize + i + 1).padStart(
+                          2,
+                          "0",
+                        )}
+                      </span>
+                      <span className="album-photo-caption">
+                        {item.caption}
+                      </span>
+                    </span>
+                    <ArrowUpRight size={24} />
+                  </span>
+                </button>
+              ))}
+          </div>
+          <div className="album-pagination" aria-label="Phân trang album">
+            <p aria-live="polite">
+              {galleryPage * galleryPageSize + 1}–
+              {Math.min(
+                (galleryPage + 1) * galleryPageSize,
+                config.gallery.length,
+              )}{" "}
+              / {config.gallery.length} khoảnh khắc
+            </p>
+            <div>
               <button
-                className={`gallery-item gallery-${i}`}
-                data-reveal
-                key={i}
-                onClick={() => {
-                  setPhoto(i);
-                  setModal("gallery");
-                }}
-                aria-label={`Xem ảnh ${i + 1} phóng to`}
+                className="icon-button"
+                aria-label="Trang album trước"
+                disabled={galleryPage === 0}
+                onClick={() => setGalleryPage((p) => p - 1)}
               >
-                <img
-                  src={src}
-                  loading="lazy"
-                  alt={
-                    [
-                      "Những phút giây bên nhau",
-                      "Một ngày đầy nắng",
-                      "Những chi tiết của tình yêu",
-                      "Cùng nhau đi đến mãi sau",
-                    ][i]
-                  }
-                />
-                <span className="gallery-overlay">
-                  <span>0{i + 1} / OUR MEMORIES</span>
-                  <ArrowUpRight size={24} />
-                </span>
+                <ChevronLeft size={20} />
               </button>
-            ))}
+              <span>
+                Trang {galleryPage + 1} / {galleryPages}
+              </span>
+              <button
+                className="icon-button"
+                aria-label="Trang album tiếp theo"
+                disabled={galleryPage === galleryPages - 1}
+                onClick={() => setGalleryPage((p) => p + 1)}
+              >
+                <ChevronRight size={20} />
+              </button>
+            </div>
           </div>
           <div className="gallery-footer">
-            <span>ẢNH MINH HỌA · KỶ NIỆM THẬT SẼ ĐƯỢC VIẾT TIẾP</span>
+            <span>20 ẢNH NHÁP · BỐ CỤC SẼ ĐƯỢC TINH CHỈNH SAU</span>
             <span className="handwritten">Little things, big love.</span>
           </div>
         </section>
@@ -511,16 +523,6 @@ function App() {
                   <MapPin size={19} strokeWidth={1} />
                   <p>{family.address}</p>
                 </div>
-                <iframe
-                  className="family-map"
-                  src={family.mapEmbed}
-                  title={`Bản đồ ${family.label} — ${family.address}`}
-                  width="600"
-                  height="300"
-                  allowFullScreen
-                  loading="lazy"
-                  referrerPolicy="strict-origin-when-cross-origin"
-                />
                 <div className="family-actions">
                   <a
                     className="text-button"
@@ -676,7 +678,7 @@ function App() {
           </form>
         </section>
         <footer>
-          <div className="footer-top">
+          <div className="footer-top" data-reveal>
             <span className="eyebrow">AND SO, OUR FOREVER BEGINS.</span>
             <h2>
               {config.groom} <em>&</em> {config.bride}
@@ -691,11 +693,22 @@ function App() {
           </div>
         </footer>
       </main>
+      {introVisible && (
+        <OpeningCurtain
+          recipient={recipient}
+          groom={config.groom}
+          bride={config.bride}
+          reducedMotion={reducedMotion}
+          onOpen={startMusic}
+          onComplete={finishIntro}
+        />
+      )}
       <audio
         ref={audio}
         src={config.music.src}
         loop
-        preload="none"
+        autoPlay
+        onLoadStart={(event) => { event.currentTarget.volume = 0.6; }}
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
         onError={() => {
@@ -703,9 +716,16 @@ function App() {
           notify("Không tải được bài hát. Bạn thử lại khi có kết nối nhé.");
         }}
       />
-      <AmbientCelebration enabled={effectsOn && !reducedMotion} />
-      <CelebrationCanvas enabled={effectsOn && !reducedMotion} />
-      <div className="floating-tools" inert={modal ? true : undefined}>
+      <AmbientCelebration
+        enabled={effectsOn && !reducedMotion && !introVisible}
+      />
+      <CelebrationCanvas
+        enabled={effectsOn && !reducedMotion && !introVisible}
+      />
+      <div
+        className="floating-tools"
+        inert={modal || introVisible ? true : undefined}
+      >
         {!reducedMotion && (
           <button
             className="effects-button"
@@ -787,9 +807,12 @@ function App() {
               <>
                 <img
                   className="lightbox-photo"
-                  src={config.gallery[photo]}
-                  alt={`Ảnh minh họa cưới ${photo + 1}`}
+                  src={config.gallery[photo].src}
+                  alt={config.gallery[photo].caption}
                 />
+                <p className="lightbox-caption">
+                  {config.gallery[photo].caption}
+                </p>
                 <div className="lightbox-nav">
                   <button
                     className="icon-button"
@@ -839,7 +862,7 @@ function App() {
                   className="envelope-front"
                   inert={opened ? true : undefined}
                 >
-                  <span className="eyebrow">GỬI NGƯỜI THƯƠNG MẾN</span>
+                  <span className="eyebrow">{greeting || "GỬI NGƯỜI THƯƠNG MẾN"}</span>
                   <div className="envelope-lines" />
                   <button
                     className="wax-seal"
@@ -869,7 +892,7 @@ function App() {
                     {config.bride}
                   </h2>
                   <p>
-                    Trân trọng mời bạn cùng chung vui
+                    {greeting || "Trân trọng mời bạn"} cùng chung vui
                     <br />
                     trong ngày bắt đầu hành trình mới.
                   </p>
@@ -910,8 +933,9 @@ function App() {
                   <em>cảm xúc.</em>
                 </h2>
                 <p>
-                  Ảnh minh họa từ Unsplash. Các nhân vật trong ảnh không phải cô
-                  dâu, chú rể của thiệp này.
+                  Bộ 20 ảnh nháp do hai bạn cung cấp. Vị trí ảnh ở trang đầu,
+                  câu chuyện và album đang được sắp xếp thử, sẽ thay đổi theo
+                  lựa chọn của hai bạn.
                 </p>
                 <p>
                   Nhạc cưới:{" "}
@@ -921,9 +945,9 @@ function App() {
                   , phát từ tệp MP3 do cô dâu, chú rể cung cấp.
                 </p>
                 <p>
-                  Thông tin hai bên gia đình đã được cập nhật. Ảnh vẫn là ảnh
-                  minh họa; câu chuyện sẽ được bổ sung sau, giờ tổ chức đang là
-                  dự kiến.
+                  Thông tin hai bên gia đình đã được cập nhật. Ảnh đang là bộ
+                  nháp; câu chuyện sẽ được bổ sung sau, giờ tổ chức đang là dự
+                  kiến.
                 </p>
                 <a className="text-button" href="/credits.txt" target="_blank">
                   Xem nguồn ảnh và giấy phép <ArrowUpRight size={16} />
@@ -1065,7 +1089,7 @@ function HeroSlideshow({ slides, suspended }) {
           break;
         }
       }
-    }, 3600);
+    }, 2000);
     return () => clearTimeout(timer);
   }, [active, running, ready, slides.length]);
   return (
@@ -1154,7 +1178,7 @@ function WeddingCalendar({ config }) {
     },
   );
   return (
-    <div className="wedding-calendar">
+    <div className="wedding-calendar" data-reveal>
       <span className="eyebrow">SAVE OUR DATE</span>
       <table aria-label={`Lịch tháng ${month} năm ${year}`}>
         <caption>
@@ -1206,4 +1230,9 @@ function WeddingCalendar({ config }) {
   );
 }
 
-createRoot(document.getElementById("root")).render(<App />);
+const root = createRoot(document.getElementById("root"));
+if (window.location.pathname.replace(/\/$/, "") === "/admin") {
+  import("./InvitationAdmin").then(({ default: InvitationAdmin }) => root.render(<InvitationAdmin />));
+} else {
+  root.render(<App />);
+}

@@ -7,7 +7,8 @@
     "dev": "vite --host 127.0.0.1",
     "build": "vite build",
     "preview": "vite preview --host 127.0.0.1",
-    "deploy": "npm run build && CLOUDFLARE_ACCOUNT_ID=fa2d121bef68dce48efd907dcc068dfb wrangler pages deploy dist --project-name vuong-tam --branch main"
+    "deploy": "npm run build && CLOUDFLARE_ACCOUNT_ID=fa2d121bef68dce48efd907dcc068dfb wrangler pages deploy dist --project-name vuong-tam --branch main",
+    "dev:admin": "npm run build && wrangler d1 migrations apply DB --local && wrangler pages dev dist --ip 127.0.0.1 --port 8788"
   },
   "dependencies": {
     "react": "^19.0.0",

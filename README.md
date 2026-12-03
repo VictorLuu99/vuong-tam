@@ -13,12 +13,12 @@ Mở http://127.0.0.1:5173. Build: `npm run build`; xem bản build: `npm run pr
 
 ## Cập nhật nội dung qua chat / source
 
-Website chỉ dành cho khách xem thiệp; không có form quản trị, tải ảnh hoặc chỉnh nội dung trên trang. Khi có ảnh/câu chuyện/nhạc/video mới, gửi qua chat để cập nhật trực tiếp mã nguồn.
+Trang chủ dành cho khách xem thiệp. Trang /admin quản lý người nhận. Khi có ảnh/câu chuyện/nhạc/video mới, gửi qua chat để cập nhật trực tiếp mã nguồn.
 
 - Nội dung chính thức tập trung tại `src/content.js`; không đọc nội dung từ localStorage. Các bản tùy chỉnh cũ trên trình duyệt không còn ảnh hưởng tới thiệp.
 - Ngày cưới 17/01/2027 lúc 10h sáng (dự kiến) cho cả hai gia đình; ngày âm lịch giữ theo thông tin hai bạn cung cấp. Đếm ngược và lịch .ics cùng dùng 10:00 UTC+7. Lịch tháng 1/2027 đánh đỏ ngày 17.
-- Câu chuyện và `milestones` đang để trống, chỉ hiện lời hẹn cập nhật.
-- Hai gia đình có địa chỉ, bản đồ và nút lưu lịch riêng.
+- Câu chuyện có sáu chương viết thử (hư cấu theo yêu cầu), nằm trong `src/storyContent.js`; thay từng đoạn bằng kỷ niệm thật khi có nội dung.
+- Hai gia đình có địa chỉ, link mở Google Maps và nút lưu lịch riêng; không nhúng iframe bản đồ.
 - Form RSVP dành cho khách vẫn lưu thử vào localStorage (`wedding-rsvps`); chưa gửi hồi đáp tới backend.
 - Trước khi công bố, bổ sung giờ tổ chức, thay ảnh minh họa và cân nhắc meta `noindex`.
 
@@ -26,15 +26,15 @@ Website chỉ dành cho khách xem thiệp; không có form quản trị, tải 
 
 Hiện tại tài nguyên nằm trong `public/`: ảnh ở `public/images`, MP3 ở `public/audio`, font ở `public/fonts`. Có thể thêm video vào `public/videos` và tệp khác vào `public/files`. Vite sao chép các tệp này vào `dist` khi build để phát hành cùng website.
 
-Các trường `heroSlides[].src`, `storyImage` và `gallery` trong `src/content.js` nhận cả đường dẫn cục bộ (`/images/ten-anh.jpg`) lẫn URL HTTPS. Vì vậy có thể chuyển riêng từng tài nguyên sang R2 sau này, không cần thêm giao diện upload cho khách.
+Các trường `heroSlides[].src`, `storyImage` và `gallery[].src` trong `src/content.js` nhận cả đường dẫn cục bộ (`/images/ten-anh.jpg`) lẫn URL HTTPS. Vì vậy có thể chuyển riêng từng tài nguyên sang R2 sau này, không cần thêm giao diện upload cho khách.
 
 Khi cần lưu video hoặc nhiều tệp dung lượng lớn, có thể tạo bucket R2 và upload qua công cụ quản trị/CLI rồi cập nhật URL trong source. Chưa tạo bucket R2 hoặc upload tài nguyên lên R2. Video sẽ được thêm phần trình chiếu vào trang khi có nội dung cụ thể; việc lưu một tệp không tự tạo trình xem cho mọi định dạng.
 
-Nhạc cưới là “Váy Cưới” — ERIK x Kai Đinh, file MP3 do người dùng cung cấp tại `public/audio/vaycuoi.mp3` (khoảng 3,6 MB, 3 phút 44 giây). Chạm nút nhạc để phát trực tiếp; chạm lần nữa để tạm dừng; bấm lại tiếp tục từ vị trí đang nghe. Nhạc lặp khi hết bài, không mở video hoặc tải trình nhúng YouTube. Audio chỉ được tải khi tương tác (`preload="none"`), không tự phát lúc mở website. Nguồn và credit ghi trong `ASSET_CREDITS.md`.
+Nhạc cưới là “Váy Cưới” — ERIK x Kai Đinh, file MP3 do người dùng cung cấp tại `public/audio/vaycuoi.mp3` (khoảng 3,6 MB, 3 phút 44 giây). Nhạc mặc định tự phát ở âm lượng 60%. Nếu trình duyệt yêu cầu tương tác, nút “Mở thiệp” sẽ bắt đầu phát. Khách có thể tạm dừng và phát tiếp bằng nút nhạc. Nhạc lặp khi hết bài. Nguồn và credit ghi trong `ASSET_CREDITS.md`.
 
 ## Thiết kế & tương tác
 
-Hero tự chuyển ảnh sau 3,6 giây bằng crossfade 1,8 giây và zoom chậm; nút chọn ảnh sẽ tạm dừng để xem, có nút tiếp tục; tự dừng khi ngoài màn hình/tab ẩn/mở hộp thoại và tắt autoplay khi reduced motion. Danh sách ảnh và vị trí crop desktop/mobile nằm trong `heroSlides` ở `src/content.js`. Chữ xuất hiện theo nhịp, nội dung hiện khi cuộn, ảnh kiểu giấy in, thiệp niêm phong mở 3D kèm cánh giấy, album lightbox có điều khiển bằng bàn phím, nhạc nền có nút tắt, đếm ngược, tải lịch .ics, form RSVP mẫu, nội dung cập nhật trực tiếp qua source. Có responsive, focus trap cho hộp thoại, Escape để đóng, hỗ trợ `prefers-reduced-motion`.
+Hero tự chuyển ảnh sau 2 giây, lặp 1 → 2 → 3 → 4 → 1, bằng crossfade 0,7 giây và zoom chậm; nút chọn ảnh sẽ tạm dừng để xem, có nút tiếp tục; tự dừng khi ngoài màn hình/tab ẩn/mở hộp thoại và tắt autoplay khi reduced motion. Danh sách ảnh và vị trí crop desktop/mobile nằm trong `heroSlides` ở `src/content.js`. Chữ xuất hiện theo nhịp, nội dung hiện khi cuộn, ảnh kiểu giấy in, thiệp niêm phong mở 3D kèm cánh giấy, album lightbox có điều khiển bằng bàn phím, nhạc nền có nút tắt, đếm ngược, tải lịch .ics, form RSVP mẫu, nội dung cập nhật trực tiếp qua source. Có responsive, focus trap cho hộp thoại, Escape để đóng, hỗ trợ `prefers-reduced-motion`.
 
 ## Nguồn tham khảo
 
@@ -80,3 +80,42 @@ git diff
 ```
 
 Commit và push các thay đổi đã duyệt để lưu lịch sử. Push GitHub chưa tự deploy Cloudflare; chỉ chạy `npm run deploy` khi có yêu cầu phát hành.
+
+## Bản thiết kế local đang chờ duyệt
+
+- Toàn bộ trang sử dụng Cormorant Garamond từ font lưu cục bộ, giữ các biến thể nghiêng và đậm.
+- Rèm xanh sage hiển thị tên người nhận và chờ khách bấm “Mở thiệp”. Phím Escape cho phép vào ngay. Reduced motion rút gọn hiệu ứng.
+- Các khối nội dung bật lên và nảy nhẹ theo nhóm khi vào vùng nhìn, chạy lại khi cuộn trở lại.
+- Loại bỏ Google Maps iframe, chỉ giữ hai link mở bản đồ.
+- Các thay đổi này chưa commit/deploy; phần hiệu ứng xuyên trang trước đó đã commit riêng ở `da6058a`.
+
+## Câu chuyện và album mở rộng (local)
+
+`src/storyContent.js` chứa 6 chương: chú rể, cô dâu, cuộc gặp gỡ, chặng đường yêu, lời hẹn ước, đám cưới/khởi đầu mới. Trình bày như quyển sách, chọn chương hoặc đọc tiến/lùi; đây là nội dung dựng thử, không phải các sự kiện đã được xác nhận.
+
+Album hiện dùng đủ 20 ảnh riêng biệt do người dùng cung cấp trong images-draft. Mỗi trang dùng 18 ô: 2 ảnh lớn (4 ô/ảnh), 2 ảnh vừa (2 ô/ảnh), 6 ảnh nhỏ (1 ô/ảnh). Desktop 6 cột, mobile xếp lại 2 cột; hai trang có nhịp bố cục khác nhau. Mỗi mục có id, src, caption và position trong `src/content.js`; thay các mục bằng ảnh thật sau. Hiển thị 10 ảnh/trang, tổng 2 trang (10 + 10), bố cục mosaic lớn/vừa/nhỏ, tải ảnh lười và lightbox duyệt đủ cả 20 ảnh bằng nút/bàn phím.
+
+Câu chuyện và album mở rộng chưa commit/deploy.
+
+Our Story hiện tự chuyển chương mỗi 5 giây và lặp lại từ đầu, ảnh/nội dung chuyển mờ mượt; khung giữ chiều cao ổn định, không tự kéo vị trí cuộn trang. Có nút tạm dừng để đọc; chọn chương thủ công sẽ dừng autoplay. Tạm ngừng khi ra khỏi vùng nhìn, tab ẩn, mở hộp thoại hoặc reduced motion. Đã bỏ khối giới thiệu “Chẳng cần một tình yêu hoàn hảo…”; nút cuộn từ hero dẫn thẳng tới Our Story. Chưa commit/deploy những chỉnh sửa này.
+
+## Ảnh nháp người dùng cung cấp
+
+Website đã thay toàn bộ ảnh stock bằng 20 ảnh từ `images-draft/`. Bản gốc giữ nguyên và không đưa vào Git; bản WebP tối ưu nằm ở `public/images/draft/`. Bản đồ tên gốc → đường dẫn web và thứ tự xáo trộn cố định ở `src/draftPhotos.js`. Album dùng đủ 20 ảnh riêng biệt; hero và từng chương lấy một số ảnh từ cùng bộ này. UI và lightbox chỉ hiển thị tiêu đề ảnh; tên file gốc được giữ trong cấu hình để đối chiếu về sau. Đây là bản thử local, chưa commit/push/deploy.
+
+## Link thiệp theo người nhận
+
+Thêm một tham số vào địa chỉ trang chủ. Điền tên và cách xưng hô đúng như muốn in trên thiệp, sau cụm “Trân trọng kính mời”.
+
+- Cá nhân: `/?friend=Anh+Minh`
+- Nhóm, công ty hoặc tổ chức: `/?group=Tập+thể+Công+ty+An+Phát`
+
+Tên nằm ngay trong link. Dùng dấu `+` cho khoảng trắng, `%26` cho dấu `&` và `%2B` cho dấu cộng trong tên. Khi tạo link bằng mã, dùng `URLSearchParams` để mã hóa giá trị. Link trống dùng lời mời chung. Nếu cả hai tham số đều có tên, thiệp dùng `friend`.
+
+### Quản trị người nhận
+
+Chạy `npm run dev:admin` và mở `http://127.0.0.1:8788/admin`. Lệnh này build giao diện, áp dụng migrations vào D1 local và chạy cả API bằng Wrangler Pages. Đặt `ADMIN_TOKEN` trong `.dev.vars` để đăng nhập local. Trình duyệt giữ khóa trong bộ nhớ đến khi tải lại trang hoặc đăng xuất.
+
+Chọn loại người nhận, nhập tên cùng cách xưng hô, bấm **Tạo link mời**, sau đó **Sao chép link**. Khi sửa tên hoặc loại người nhận, hãy gửi link mới. Link đã gửi giữ tên ban đầu. Các link sinh tại localhost dành cho xem thử; mở /admin trên tên miền công khai để tạo link gửi khách.
+
+API Pages Functions dùng binding D1 `DB`. Trước khi triển khai lần đầu, đặt khóa production bằng `wrangler pages secret put ADMIN_TOKEN --project-name vuong-tam`, áp dụng `wrangler d1 migrations apply DB --remote`, rồi chạy `npm run deploy`. Khóa quản trị nên là chuỗi ngẫu nhiên dài. Mỗi môi trường dùng khóa riêng.

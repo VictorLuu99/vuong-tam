@@ -2,7 +2,7 @@
 
 Ảnh và âm nhạc dưới đây là nội dung mẫu cho giao diện thiệp cưới. Các cặp đôi trong ảnh không phải chủ nhân website. Thay bằng ảnh và câu chuyện thật trước khi phát hành thiệp.
 
-## Ảnh Unsplash
+## Ảnh Unsplash cũ (không còn dùng trên trang)
 
 Đã tải bản tối ưu và lưu cục bộ, không phụ thuộc hotlink khi xem website. [Unsplash License](https://unsplash.com/license) cho phép tải và sử dụng miễn phí cho mục đích thương mại và phi thương mại. Ảnh không được bán nguyên trạng hoặc dùng để xây dịch vụ cạnh tranh Unsplash. Kiểm tra giấy phép ngày 03/11/2026.
 
@@ -36,3 +36,7 @@ Be Vietnam Pro and Cormorant Garamond, downloaded from Google Fonts and served l
 ## Nhạc đang dùng trên website
 
 “Váy Cưới” — ERIK x Kai Đinh. File `vaycuoi.mp3` do người dùng trực tiếp cung cấp ngày 03/11/2026, được lưu nguyên bản tại `public/audio/vaycuoi.mp3`, phát qua HTML audio. Thời lượng 223,75 giây. Liên kết nguồn bài hát: https://www.youtube.com/watch?v=Y5VoCfbB6As . Không sử dụng YouTube embed. “Almost in F” ở trên là tài nguyên cũ còn lưu trong source, không được phát trên website.
+
+## Bộ ảnh nháp hiện tại
+
+20 ảnh do người dùng cung cấp trong thư mục `images-draft`. Bản gốc được giữ nguyên tại máy; website dùng bản WebP trong `public/images/draft`, đã chỉnh hướng EXIF, giới hạn kích thước và bỏ metadata khi xuất. Toàn bộ 20 ảnh xuất hiện một lần trong album; 4 ảnh được dùng thêm cho hero và 6 ảnh cho câu chuyện. Vị trí tạm, không xác nhận danh tính nhân vật hoặc nội dung sự kiện trong ảnh. Danh mục tên gốc và bản web: `src/draftPhotos.js`.

@@ -17,3 +17,6 @@ credentials.md
 !.env.example
 output/
 outputs/
+
+# Keep full-resolution draft originals local; optimized copies are in public/images/draft.
+images-draft/

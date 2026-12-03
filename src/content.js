@@ -1,3 +1,4 @@
+import { draftPhotos } from "./draftPhotos";
 // Thay nội dung tại đây khi bạn đã có thông tin chính thức.
 export const wedding = {
   groom: "Quang Vượng",
@@ -19,8 +20,6 @@ export const wedding = {
         qr: "/images/gifts/groom-qr.png",
       },
       address: "Thôn Vân Cầu, xã Việt Tiến, Hưng Yên",
-      mapEmbed:
-        "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d473.48948582503897!2d106.01580081748813!3d20.81965466709386!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3135bb081414c825%3A0x9c7b8947d4bd2309!2zTmjDoCBNw6F5IE7GsOG7m2MgU-G6oWNoIEjhu5NuZyBUaeG6v24!5e0!3m2!1svi!2s!4v1793698322260!5m2!1svi!2s",
       mapLink:
         "https://www.google.com/maps/search/?api=1&query=20.81965466709386%2C106.01580081748813",
     },
@@ -35,48 +34,67 @@ export const wedding = {
         qr: "/images/gifts/bride-qr.png",
       },
       address: "Thôn Thô Ốc, xã Trần Thương, Ninh Bình",
-      mapEmbed:
-        "https://www.google.com/maps/embed?pb=!1m17!1m12!1m3!1d339.46816858823274!2d106.10332109503041!3d20.562685172201476!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m2!1m1!2zMjDCsDMzJzQ2LjUiTiAxMDbCsDA2JzEyLjkiRQ!5e0!3m2!1svi!2s!4v1793698966491!5m2!1svi!2s",
       mapLink:
         "https://www.google.com/maps/search/?api=1&query=20.562685172201476%2C106.10332109503041",
     },
   ],
   quote: "Giữa muôn vàn ngã rẽ, thật may vì chúng mình đã tìm thấy nhau.",
   story: "",
-  // Replace this list with your photos later; positions keep faces clear on mobile.
+  // Temporary placements; reference the original source filename when revising.
   heroSlides: [
     {
-      src: "/images/wedding-hero.jpg",
-      alt: "Đôi uyên ương và bó hoa trong nắng chiều — ảnh minh họa",
-      position: "center 45%",
-      mobilePosition: "58% center",
+      src: "/images/draft/IMG_5610.webp",
+      alt: "Bình yên bên biển",
+      position: "50% 48%",
+      mobilePosition: "50% 45%",
     },
     {
-      src: "/images/wedding-kiss.jpg",
-      alt: "Một khoảnh khắc bên nhau trong khu vườn — ảnh minh họa",
-      position: "center 42%",
-      mobilePosition: "55% center",
+      src: "/images/draft/IMG_8617.webp",
+      alt: "Một chút xanh bình yên",
+      position: "50% 44%",
+      mobilePosition: "50% 45%",
     },
     {
-      src: "/images/wedding-embrace.jpg",
-      alt: "Cùng nhau đón ngày hạnh phúc — ảnh minh họa",
-      position: "center 45%",
-      mobilePosition: "66% center",
+      src: "/images/draft/IMG_7186.webp",
+      alt: "Góc phố thân quen",
+      position: "50% 40%",
+      mobilePosition: "50% 40%",
     },
     {
-      src: "/images/wedding-table.jpg",
-      alt: "Bàn tiệc hoa dành cho những người thương — ảnh minh họa",
-      position: "center",
-      mobilePosition: "center",
+      src: "/images/draft/IMG_8900.webp",
+      alt: "Một ngày thật đẹp",
+      position: "50% 45%",
+      mobilePosition: "50% 40%",
     },
   ],
-  storyImage: "/images/wedding-kiss.jpg",
-  gallery: [
-    "/images/wedding-embrace.jpg",
-    "/images/wedding-details.jpg",
-    "/images/wedding-table.jpg",
-    "/images/wedding-garden.jpg",
-  ],
+  gallery: draftPhotos.map((photo, index) => ({
+    id: photo.source,
+    src: photo.src,
+    source: photo.source,
+    caption: [
+      "Một ngày có nhau",
+      "Góc phố thân quen",
+      "Nắng ở bên người",
+      "Bình yên một chút",
+      "Dịu dàng như thế",
+      "Nụ cười ở lại",
+      "Đi cùng nhau nhé",
+      "Chút xanh trong ngày",
+      "Một khoảnh khắc nhỏ",
+      "Lưu lại hôm nay",
+      "Chậm lại một nhịp",
+      "Những điều giản dị",
+      "Một chút yêu thương",
+      "Ngày trời thật đẹp",
+      "Giữ lấy phút giây",
+      "Góc nhỏ của chúng mình",
+      "Vui thêm chút nữa",
+      "Thương những ngày này",
+      "Từ đây có nhau",
+      "Và mãi về sau",
+    ][index],
+    position: `50% ${[35, 40, 42, 48, 35, 28, 45, 40, 30, 28, 35, 28, 35, 40, 30, 30, 28, 35, 32, 30][index]}%`,
+  })),
   music: {
     title: "Váy Cưới",
     artist: "ERIK x Kai Đinh",
