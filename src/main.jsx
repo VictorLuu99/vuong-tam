@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
   ArrowUpRight,
-  ArrowDown,
   ArrowRight,
   Heart,
   Music2,
@@ -24,6 +23,7 @@ import {
 import { wedding } from "./content";
 import StoryBook from "./StoryBook";
 import "./style.css";
+import { CatGuide, RoamingCat } from "./CatGuide";
 import OpeningCurtain from "./OpeningCurtain";
 import {
   AmbientCelebration,
@@ -50,11 +50,12 @@ function App() {
   const [introVisible, setIntroVisible] = useState(true);
   const finishIntro = useCallback(() => {
     setIntroVisible(false);
-    window.scrollTo({ top: 0, behavior: "instant" });
-    requestAnimationFrame(() =>
-      document.querySelector(".brand")?.focus({ preventScroll: true }),
-    );
   }, []);
+  useEffect(() => {
+    if (introVisible) return;
+    window.scrollTo({ top: 0, behavior: "instant" });
+    document.querySelector(".brand")?.focus({ preventScroll: true });
+  }, [introVisible]);
   const [galleryPage, setGalleryPage] = useState(0);
   const galleryPageSize = 10;
   const galleryPages = Math.ceil(config.gallery.length / galleryPageSize);
@@ -349,14 +350,13 @@ function App() {
                 {config.location}
               </small>
             </div>
-            <a className="scroll-cue" href="#story">
-              <span>CUỘN ĐỂ KHÁM PHÁ</span>
-              <ArrowDown size={20} />
-            </a>
+            <CatGuide hero href="#story">Đọc chuyện chúng mình</CatGuide>
           </div>
           <span className="side-caption">CHAPTER ONE OF FOREVER</span>
         </section>
-        <StoryBook suspended={introVisible || Boolean(modal)} />
+        <StoryBook suspended={introVisible || Boolean(modal)}>
+          <CatGuide href="#moments">Xem album cưới</CatGuide>
+        </StoryBook>
         <section className="countdown section-pad">
           <span className="eyebrow" data-reveal>
             EVERY SECOND, CLOSER TO YOU
@@ -477,6 +477,7 @@ function App() {
             <span>20 ẢNH NHÁP · BỐ CỤC SẼ ĐƯỢC TINH CHỈNH SAU</span>
             <span className="handwritten">Little things, big love.</span>
           </div>
+          <CatGuide href="#celebration">Xem ngày vui của hai nhà</CatGuide>
         </section>
         <section className="quote-band">
           <span>to have & to hold</span>
@@ -568,6 +569,7 @@ function App() {
               </article>
             ))}
           </div>
+          <CatGuide href="#rsvp">Báo tin bạn sẽ đến</CatGuide>
         </section>
         <section id="rsvp" className="rsvp section-pad">
           <div className="rsvp-copy" data-reveal>
@@ -693,6 +695,7 @@ function App() {
           </div>
         </footer>
       </main>
+      {!introVisible && !modal && !menu && effectsOn && !reducedMotion && <RoamingCat />}
       {introVisible && (
         <OpeningCurtain
           recipient={recipient}
@@ -731,11 +734,11 @@ function App() {
             className="effects-button"
             onClick={() => setEffectsOn((value) => !value)}
             aria-label={
-              effectsOn ? "Tắt hiệu ứng lấp lánh" : "Bật hiệu ứng lấp lánh"
+              effectsOn ? "Tắt hiệu ứng và mèo dạo chơi" : "Bật hiệu ứng và mèo dạo chơi"
             }
             aria-pressed={effectsOn}
             title={
-              effectsOn ? "Tắt hiệu ứng lấp lánh" : "Bật hiệu ứng lấp lánh"
+              effectsOn ? "Tắt hiệu ứng và mèo dạo chơi" : "Bật hiệu ứng và mèo dạo chơi"
             }
           >
             <Sparkles size={18} />

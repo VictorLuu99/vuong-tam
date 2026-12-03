@@ -1,4 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
+import { gsap } from "gsap";
+import { WeddingCat } from "./CatGuide";
 import { Heart, ArrowRight } from "lucide-react";
 import "./opening.css";
 
@@ -11,6 +13,7 @@ export default function OpeningCurtain({
   onComplete,
 }) {
   const [opening, setOpening] = useState(false);
+  const curtain = useRef(null);
   const openButton = useRef(null);
   useEffect(() => {
     const previousOverflow = document.body.style.overflow;
@@ -35,18 +38,35 @@ export default function OpeningCurtain({
   }, [onComplete, onOpen]);
   useEffect(() => {
     if (!opening) return;
-    const finish = setTimeout(onComplete, reducedMotion ? 250 : 3200);
-    return () => clearTimeout(finish);
+    if (reducedMotion) {
+      onComplete();
+      return;
+    }
+    const scene = gsap.context(() => {
+      const timeline = gsap.timeline({ onComplete, defaults: { ease: "power2.inOut" } });
+      timeline.to(".curtain-pull", { x: 22, duration: 0.32 })
+        .to(".curtain-cord", { scaleX: 1.55, duration: 0.32 }, "<")
+        .addLabel("pull")
+        .to(".curtain-left", { xPercent: -102, duration: 2 }, "pull")
+        .to(".curtain-right", { xPercent: 102, duration: 2 }, "pull");
+    }, curtain);
+    return () => scene.revert();
   }, [opening, onComplete, reducedMotion]);
   return (
     <div
+      ref={curtain}
       className={`opening-curtain ${opening ? "is-opening" : ""}`}
       role="dialog"
       aria-modal="true"
       aria-labelledby="curtain-greeting"
     >
       <div className="curtain-panel curtain-left" aria-hidden="true" />
-      <div className="curtain-panel curtain-right" aria-hidden="true" />
+      <div className="curtain-panel curtain-right" aria-hidden="true">
+        <div className="curtain-knot">
+          <span className="curtain-cord" />
+          <span className="curtain-pull"><WeddingCat /></span>
+        </div>
+      </div>
       <div className="curtain-seam" aria-hidden="true" />
       <div className="curtain-card">
         <div id="curtain-greeting">

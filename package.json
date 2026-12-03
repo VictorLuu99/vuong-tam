@@ -11,9 +11,10 @@
     "dev:admin": "npm run build && wrangler d1 migrations apply DB --local && wrangler pages dev dist --ip 127.0.0.1 --port 8788"
   },
   "dependencies": {
+    "gsap": "3.15.1",
+    "lucide-react": "^0.468.0",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0",
-    "lucide-react": "^0.468.0"
+    "react-dom": "^19.0.0"
   },
   "devDependencies": {
     "vite": "^6.1.0"

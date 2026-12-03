@@ -3,7 +3,7 @@ import { ArrowLeft, ArrowRight, Heart, Pause, Play } from "lucide-react";
 import { storyChapters } from "./storyContent";
 import "./storybook.css";
 
-export default function StoryBook({ suspended = false }) {
+export default function StoryBook({ suspended = false, children }) {
   const [page, setPage] = useState(0);
   const [paused, setPaused] = useState(false);
   const [visible, setVisible] = useState(false);
@@ -171,6 +171,7 @@ export default function StoryBook({ suspended = false }) {
           </div>
         </div>
       </div>
+      {children}
     </section>
   );
 }

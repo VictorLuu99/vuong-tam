@@ -40,3 +40,5 @@ Be Vietnam Pro and Cormorant Garamond, downloaded from Google Fonts and served l
 ## Bộ ảnh nháp hiện tại
 
 20 ảnh do người dùng cung cấp trong thư mục `images-draft`. Bản gốc được giữ nguyên tại máy; website dùng bản WebP trong `public/images/draft`, đã chỉnh hướng EXIF, giới hạn kích thước và bỏ metadata khi xuất. Toàn bộ 20 ảnh xuất hiện một lần trong album; 4 ảnh được dùng thêm cho hero và 6 ảnh cho câu chuyện. Vị trí tạm, không xác nhận danh tính nhân vật hoặc nội dung sự kiện trong ảnh. Danh mục tên gốc và bản web: `src/draftPhotos.js`.
+
+Mèo mướp vàng và rèm cưới thêu hoa nhài được tạo riêng cho thiệp bằng ImageGen.

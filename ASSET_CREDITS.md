@@ -40,3 +40,19 @@ Be Vietnam Pro and Cormorant Garamond, downloaded from Google Fonts and served l
 ## Bộ ảnh nháp hiện tại
 
 20 ảnh do người dùng cung cấp trong thư mục `images-draft`. Bản gốc được giữ nguyên tại máy; website dùng bản WebP trong `public/images/draft`, đã chỉnh hướng EXIF, giới hạn kích thước và bỏ metadata khi xuất. Toàn bộ 20 ảnh xuất hiện một lần trong album; 4 ảnh được dùng thêm cho hero và 6 ảnh cho câu chuyện. Vị trí tạm, không xác nhận danh tính nhân vật hoặc nội dung sự kiện trong ảnh. Danh mục tên gốc và bản web: `src/draftPhotos.js`.
+
+## Mèo dẫn đường
+
+Ảnh mèo mướp vàng đeo nơ xanh được tạo bằng ImageGen trong Codex. Tệp `public/images/golden-tabby.webp` là atlas nền trong suốt gồm bốn cột, hai hàng. Hàng trên là bốn bước chạy sang phải. Hàng dưới lần lượt là ngồi, cười, rưng rưng và ăn. Ý tưởng mèo dạo trên trang tham khảo [Oneko](https://github.com/adryd325/oneko.js).
+
+Prompt đã dùng
+
+> Production transparent character sprite sheet. EXACT grid of 4 equally wide columns and 2 equally tall rows, wide landscape 2:1 canvas. Exactly 8 separate isolated full bodies, one centered in each cell, ample clear padding/gutters, equal scale, feet on the same baseline in each row. Same individual in all eight: lovable very chubby adult golden-orange British Shorthair tabby, plump belly, short legs, rounded face, amber eyes, cream muzzle, dense plush honey-gold realistically detailed fur, tiny dark sage-green satin wedding bow at neck. Luxury pet photography, believable real cat with subtle expressive personality. Transparent background; no floor, scenery, letters, captions, cell borders or shadows outside the bodies. Top row: four successive stages of a RIGHT-FACING cat's trot in SIDE PROFILE; same camera and scale, clear changes in paw placement and spine: first forepaw extended, second feet collect under body, third the opposite forepaw extended with hind legs springing backward, fourth gathering paws for next stride. Bottom row left to right: (1) sitting peacefully facing 3/4 right, (2) happy smile eyes closed and mouth just slightly open, (3) teary-eyed tender expression with two visible tiny sparkling tears, (4) bent down actually eating from a small ivory ceramic bowl. Each bottom portrait also entire body and tail visible. Identical real cat, adult and chonky, soft diffused warm studio light, no cartoon, no pixel art. All 8 full cats, physically separate.
+
+## Rèm cưới thêu hoa nhài
+
+`public/images/jasmine-curtain.webp` do ImageGen tích hợp trong Codex tạo cho thiệp, sau đó nén WebP. Hai cánh rèm dùng chung một ảnh.
+
+Prompt đã dùng
+
+> A front-on editorial textile photograph of a pair of completely CLOSED sage-green silk velvet theatre curtains for a Vietnamese garden wedding invitation. Wide landscape 3:2, edge-to-edge fabric, two equal panels touching on the exact vertical centerline. Beautiful sweeping uneven vertical folds in muted eucalyptus, moss and antique olive, lit gently from upper left. Along the lower hem, delicate hand embroidered rambling jasmine vines, tiny ivory blossoms and pale antique-gold thread, gracefully rising along the outer edges. Center area quieter for overlaid invitation text. Tactile woven fibers, poetic old-world atelier elegance. No gaps, no stage or floor, no people, animals, text, lettering, borders or card. Just the actual textile photographed straight on.

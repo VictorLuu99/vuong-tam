@@ -12,17 +12,10 @@
   bottom: 0;
   width: 50.2%;
   will-change: transform;
-  background: repeating-linear-gradient(
-    90deg,
-    #698169 0%,
-    #b5c6a5 6%,
-    #91aa83 13%,
-    #6f896b 19%,
-    #bac9ac 25%
-  );
-  transition:
-    transform 3.1s cubic-bezier(0.65, 0, 0.2, 1),
-    border-radius 3.1s ease;
+  background-color: #667558;
+  background-image: url("/images/jasmine-curtain.webp");
+  background-size: max(200%, 105vh) 100%;
+  background-repeat: no-repeat;
   box-shadow: inset 0 0 90px #223b2535;
 }
 .curtain-panel::after {
@@ -63,7 +56,7 @@
   width: min(480px, calc(100% - 52px));
   padding: 45px 28px;
   text-align: center;
-  background: linear-gradient(135deg, #f6ffe90d, #263f2712);
+  background: linear-gradient(135deg, #2535229c, #2a3524ad);
   border: 1px solid #f4ffe375;
   outline: 1px solid #f4ffe32b;
   outline-offset: 9px;
@@ -156,14 +149,39 @@
   outline: 2px solid #fff;
   outline-offset: 5px;
 }
-.is-opening .curtain-left {
-  transform: translateX(-104%) scaleX(0.9);
-  border-bottom-right-radius: 25% 70%;
+.curtain-knot {
+  position: absolute;
+  left: 0;
+  bottom: clamp(5px, 4vh, 45px);
+  z-index: 1;
+  width: 42px;
+  height: 60px;
 }
-.is-opening .curtain-right {
-  transform: translateX(104%) scaleX(0.9);
-  border-bottom-left-radius: 25% 70%;
+.curtain-cord {
+  position: absolute;
+  left: 0;
+  bottom: 21px;
+  width: 40px;
+  height: 7px;
+  border-bottom: 3px solid #dec58c;
+  border-radius: 0 0 45% 60%;
+  filter: drop-shadow(0 1px 1px #4d493f);
+  transform-origin: left bottom;
 }
+.curtain-cord::before {
+  content: "";
+  position: absolute;
+  left: -4px;
+  top: 1px;
+  width: 8px;
+  height: 8px;
+  background: #e6d7a9;
+  border: 1px solid #837850;
+  border-radius: 50%;
+}
+.curtain-pull { position: absolute; left: 33px; bottom: 0; }
+.curtain-pull .wedding-cat { --cat-size: clamp(86px, 10vw, 136px); }
+.is-opening .curtain-pull .wedding-cat { animation: cat-gait .42s steps(1) infinite; }
 .is-opening .curtain-card {
   opacity: 0;
   transform: translate(-50%, -50%) scale(0.94);
@@ -225,7 +243,25 @@
   .curtain-seam {
     transition: none;
   }
-  .curtain-sparkle {
+  .curtain-sparkle,
+  .is-opening .curtain-pull .wedding-cat {
     animation: none;
   }
+}
+
+@media (max-height: 690px) {
+  .curtain-card {
+    top: calc(50% - 29px);
+    max-height: calc(100% - 96px);
+    padding-top: 18px;
+    padding-bottom: 18px;
+  }
+  .curtain-monogram {
+    width: 36px;
+    height: 36px;
+    margin: 10px auto;
+  }
+  .curtain-rule { margin: 12px auto; }
+  .curtain-knot { bottom: 4px; }
+  .curtain-pull .wedding-cat { --cat-size: 64px; }
 }

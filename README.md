@@ -56,7 +56,7 @@ Tên website: **Quang Vượng & Thanh Tâm — Một đời, bên nhau**.
 - Production branch: `main`
 - Output: `dist`
 - Deployment đầu tiên: https://ceb3c37d.vuong-tam.pages.dev
-- Deploy lại: `npm run deploy` (cần Wrangler v4 đã đăng nhập).
+- Phát hành bản mới qua Git theo hướng dẫn trong [AGENTS.md](AGENTS.md).
 
 Đây là bản chia sẻ đầu tiên, vẫn dùng ảnh minh họa; câu chuyện và giờ tổ chức đang dự kiến 10h sáng. RSVP vẫn chỉ lưu trên trình duyệt, chưa kết nối backend. Giữ `noindex,nofollow` trong giai đoạn hoàn thiện; đây không phải cơ chế bảo vệ truy cập. Tài nguyên tĩnh được đưa cùng Pages; chưa tạo bucket R2.
 
@@ -79,7 +79,7 @@ git log --oneline
 git diff
 ```
 
-Commit và push các thay đổi đã duyệt để lưu lịch sử. Push GitHub chưa tự deploy Cloudflare; chỉ chạy `npm run deploy` khi có yêu cầu phát hành.
+Khi có yêu cầu phát hành, build, commit bản đã duyệt và push lên `main`, sau đó kiểm tra phiên bản trên website công khai.
 
 ## Bản thiết kế local đang chờ duyệt
 
@@ -118,4 +118,11 @@ Chạy `npm run dev:admin` và mở `http://127.0.0.1:8788/admin`. Lệnh này b
 
 Chọn loại người nhận, nhập tên cùng cách xưng hô, bấm **Tạo link mời**, sau đó **Sao chép link**. Khi sửa tên hoặc loại người nhận, hãy gửi link mới. Link đã gửi giữ tên ban đầu. Các link sinh tại localhost dành cho xem thử; mở /admin trên tên miền công khai để tạo link gửi khách.
 
-API Pages Functions dùng binding D1 `DB`. Trước khi triển khai lần đầu, đặt khóa production bằng `wrangler pages secret put ADMIN_TOKEN --project-name vuong-tam`, áp dụng `wrangler d1 migrations apply DB --remote`, rồi chạy `npm run deploy`. Khóa quản trị nên là chuỗi ngẫu nhiên dài. Mỗi môi trường dùng khóa riêng.
+API Pages Functions dùng binding D1 `DB`. Trước khi triển khai lần đầu, đặt khóa production bằng `wrangler pages secret put ADMIN_TOKEN --project-name vuong-tam`, áp dụng `wrangler d1 migrations apply DB --remote`. Các lần phát hành website thực hiện theo [AGENTS.md](AGENTS.md). Khóa quản trị nên là chuỗi ngẫu nhiên dài. Mỗi môi trường dùng khóa riêng.
+
+## Mèo mở thiệp và dẫn đường
+
+Bấm **Mở thiệp** để mèo kéo rèm thêu. Sau đó một bé mèo tự chạy khắp màn hình và đi cùng khách khi cuộn trang. Bé đổi hướng, nghỉ chân và thi thoảng nói một câu về ngày cưới. Sửa lời thoại trong `src/CatGuide.jsx`. Nút hiệu ứng có thể ẩn mèo. Mèo cũng nghỉ khi khách mở hộp thoại hoặc khi thiết bị bật giảm chuyển động.
+
+- Chỉnh nhịp kéo rèm trong `src/OpeningCurtain.jsx`. Workspace đã cài [skill gsap-timeline của GreenSock](https://skills.sh/greensock/gsap-skills/gsap-timeline) tại `.agents/skills/gsap-timeline`.
+- Chỉnh chuyển động của mèo trong `src/cat-guide.css`. Mèo mướp vàng có bốn khung chạy cùng các dáng ngồi, cười, rưng rưng và ăn. Nguồn ảnh mèo, ảnh rèm và prompt được ghi trong `ASSET_CREDITS.md`.
