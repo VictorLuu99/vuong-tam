@@ -5,8 +5,8 @@
   --tint: #e9ece2;
   --line: #d8dbd0;
   --muted: #777c70;
-  --serif: "Cormorant Garamond", Georgia, serif;
-  --sans: "Cormorant Garamond", Georgia, serif;
+  --serif: "Spectral", Georgia, serif;
+  --sans: "Be Vietnam Pro", system-ui, sans-serif;
   font-family: var(--sans);
   color: var(--ink);
   background: var(--paper);
@@ -60,7 +60,7 @@ img {
 p {
   font-size: 13px;
   line-height: 1.95;
-  font-weight: 300;
+  font-weight: 400;
 }
 h1,
 h2,
@@ -2424,7 +2424,7 @@ textarea {
   border-radius: 50%;
 }
 
-/* One typeface throughout; hierarchy comes from size, weight and italics. */
+/* Reading sizes for invitation text and controls. */
 body {
   font-size: 17px;
 }

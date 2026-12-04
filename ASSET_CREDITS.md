@@ -30,7 +30,7 @@ Licensed under [Creative Commons: By Attribution 4.0](https://creativecommons.or
 
 ## Fonts
 
-Be Vietnam Pro and Cormorant Garamond, downloaded from Google Fonts and served locally in `public/fonts`. Both use SIL Open Font License 1.1; full license files are included in that directory. Fonts are unmodified.
+Spectral by Production Type (https://github.com/productiontype/Spectral) and Be Vietnam Pro (https://github.com/bettergui/BeVietnamPro) are served locally from `public/fonts` under the SIL Open Font License 1.1. The license files accompany the fonts.
 
 
 ## Nhạc đang dùng trên website

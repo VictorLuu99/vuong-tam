@@ -85,8 +85,8 @@
   border-radius: 50%;
 }
 .curtain-card h1 {
-  font-size: clamp(43px, 5vw, 65px);
-  line-height: 1.1;
+  font-size: clamp(40px, 4.6vw, 60px);
+  line-height: 1.17;
   font-weight: 400;
   letter-spacing: -1px;
   margin: 0;
@@ -104,12 +104,15 @@
   margin: 26px auto 20px;
 }
 .curtain-card p {
+  font-family: var(--serif);
   font-size: 28px;
   font-style: italic;
   margin: 0 0 10px;
   line-height: 1.4;
 }
 .curtain-recipient {
+  font-family: var(--serif);
+  font-weight: 600;
   display: block;
   margin-top: .3em;
   font-size: clamp(26px, 4vw, 40px);
@@ -203,7 +206,7 @@
     letter-spacing: 1.6px;
   }
   .curtain-card h1 {
-    font-size: 43px;
+    font-size: clamp(33px, 9.8vw, 43px);
   }
   .curtain-monogram {
     margin: 20px auto 18px;
