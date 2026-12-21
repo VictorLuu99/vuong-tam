@@ -1,0 +1,81 @@
+.guestbook {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: clamp(24px, 5vw, 76px);
+  background: radial-gradient(ellipse at top left, #fffaf1, transparent 65%), #f6efe3;
+  color: #51191e;
+  font-family: var(--serif);
+}
+.guestbook h2 {
+  margin: 0;
+  font: italic 400 clamp(38px, 4vw, 60px)/1.2 var(--serif);
+}
+.wish-form {
+  padding: clamp(22px, 3.5vw, 50px);
+  border-radius: 18px;
+  background: #49151a;
+  color: #fff3e4;
+}
+.wish-form h2 { text-align: center; margin-bottom: 28px; }
+.wish-form label {
+  display: block;
+  font: 600 14px/1.5 var(--serif);
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  margin: 18px 0 6px;
+  color: #edd1c8;
+}
+.wish-form input, .wish-form textarea {
+  display: block;
+  width: 100%;
+  padding: 12px 15px;
+  background: #58262b;
+  color: #fff3e4;
+  border: 1px solid #a07374;
+  border-radius: 10px;
+  font: 18px/1.5 var(--serif);
+}
+.wish-form textarea { min-height: 132px; resize: vertical; }
+.wish-form :is(input,textarea)::placeholder { color: #d3b5ad; font-style: italic; }
+.wish-form :focus-visible { outline-color: #efcd85; }
+.wish-form small { display: block; text-align: right; margin: 6px 0 14px; }
+.wish-form button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  padding: 13px;
+  border-radius: 40px;
+  background: #f4e9d8;
+  color: #51191e;
+  font: 600 19px/1.4 var(--serif);
+}
+.wish-form button:disabled { opacity: .65; }
+.wish-form p { margin: 12px 0 0; }
+.wish-form p:empty { margin: 0; }
+.wish-wall { min-width: 0; }
+.wish-wall header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
+.wish-wall header span { display: inline-flex; align-items: center; gap: 7px; }
+.wish-wall header svg { color: #ac802a; }
+.wish-wall > p button { text-decoration: underline; }
+.wish-list { display: grid; gap: 12px; max-height: 540px; overflow-y: auto; }
+.wish-list article {
+  position: relative;
+  padding: 18px 20px;
+  border: 1px solid #d8b878;
+  border-radius: 5px;
+  background: #fffaf1;
+  outline: 1px solid #ecddbd;
+  outline-offset: -5px;
+  overflow-wrap: anywhere;
+}
+.wish-list article::before { content: "“"; position: absolute; right: 14px; top: 3px; font-size: 40px; color: #e6d4af; }
+.wish-list blockquote { position: relative; margin: 0 12px 14px 0; font: italic 19px/1.55 var(--serif); white-space: pre-wrap; }
+.wish-author { display: flex; align-items: center; gap: 10px; }
+.wish-author b { display: grid; place-items: center; flex: 0 0 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg,#dfbc67,#af812b); color: white; }
+.wish-author time { display: block; color: #856365; font-size: 14px; }
+@media (max-width: 760px) {
+  .guestbook { grid-template-columns: minmax(0, 1fr); }
+}

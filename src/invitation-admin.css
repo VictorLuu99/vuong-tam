@@ -9,3 +9,5 @@
 .invite-admin li { display: flex; gap: .75rem; align-items: center; flex-wrap: wrap; }
 .invite-admin strong { flex-basis: 100%; }
 .invite-admin [role="status"] { margin: 1rem 0; }
+.invite-admin fieldset, .invite-admin label { min-width: 0; }
+.invite-admin select { width: 100%; }

@@ -1,6 +1,6 @@
 # Tài nguyên minh họa
 
-Ảnh và âm nhạc dưới đây là nội dung mẫu cho giao diện thiệp cưới. Các cặp đôi trong ảnh không phải chủ nhân website. Thay bằng ảnh và câu chuyện thật trước khi phát hành thiệp.
+Website sử dụng ảnh cưới của Quang Vượng và Thanh Tâm. Các tài nguyên minh họa cũ được ghi riêng bên dưới.
 
 ## Ảnh Unsplash cũ (không còn dùng trên trang)
 
@@ -37,9 +37,9 @@ Spectral by Production Type (https://github.com/productiontype/Spectral) and Be 
 
 “Váy Cưới” — ERIK x Kai Đinh. File `vaycuoi.mp3` do người dùng trực tiếp cung cấp ngày 03/11/2026, được lưu nguyên bản tại `public/audio/vaycuoi.mp3`, phát qua HTML audio. Thời lượng 223,75 giây. Liên kết nguồn bài hát: https://www.youtube.com/watch?v=Y5VoCfbB6As . Không sử dụng YouTube embed. “Almost in F” ở trên là tài nguyên cũ còn lưu trong source, không được phát trên website.
 
-## Bộ ảnh nháp hiện tại
+## Bộ ảnh cưới của Quang Vượng và Thanh Tâm
 
-20 ảnh do người dùng cung cấp trong thư mục `images-draft`. Bản gốc được giữ nguyên tại máy; website dùng bản WebP trong `public/images/draft`, đã chỉnh hướng EXIF, giới hạn kích thước và bỏ metadata khi xuất. Toàn bộ 20 ảnh xuất hiện một lần trong album; 4 ảnh được dùng thêm cho hero và 6 ảnh cho câu chuyện. Vị trí tạm, không xác nhận danh tính nhân vật hoặc nội dung sự kiện trong ảnh. Danh mục tên gốc và bản web: `src/draftPhotos.js`.
+20 ảnh từ bộ prewedding do hai bạn cung cấp trên Google Drive. Các bản WebP dùng trên website nằm trong `public/images/album/`. Chú thích và điểm lấy khung hình của từng ảnh nằm trong `src/weddingPhotos.js`.
 
 ## Mèo dẫn đường
 
@@ -48,6 +48,8 @@ Spectral by Production Type (https://github.com/productiontype/Spectral) and Be 
 Prompt đã dùng
 
 > Production transparent character sprite sheet. EXACT grid of 4 equally wide columns and 2 equally tall rows, wide landscape 2:1 canvas. Exactly 8 separate isolated full bodies, one centered in each cell, ample clear padding/gutters, equal scale, feet on the same baseline in each row. Same individual in all eight: lovable very chubby adult golden-orange British Shorthair tabby, plump belly, short legs, rounded face, amber eyes, cream muzzle, dense plush honey-gold realistically detailed fur, tiny dark sage-green satin wedding bow at neck. Luxury pet photography, believable real cat with subtle expressive personality. Transparent background; no floor, scenery, letters, captions, cell borders or shadows outside the bodies. Top row: four successive stages of a RIGHT-FACING cat's trot in SIDE PROFILE; same camera and scale, clear changes in paw placement and spine: first forepaw extended, second feet collect under body, third the opposite forepaw extended with hind legs springing backward, fourth gathering paws for next stride. Bottom row left to right: (1) sitting peacefully facing 3/4 right, (2) happy smile eyes closed and mouth just slightly open, (3) teary-eyed tender expression with two visible tiny sparkling tears, (4) bent down actually eating from a small ivory ceramic bowl. Each bottom portrait also entire body and tail visible. Identical real cat, adult and chonky, soft diffused warm studio light, no cartoon, no pixel art. All 8 full cats, physically separate.
+
+Các dáng gãi đầu và gãi tai trong `public/images/golden-tabby-grooming.webp` do ImageGen tạo từ ảnh tham chiếu của cùng bé mèo. Mỗi hàng là hai khung hình của một động tác.
 
 ## Rèm cưới thêu hoa nhài
 

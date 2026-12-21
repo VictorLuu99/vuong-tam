@@ -1096,17 +1096,6 @@ footer {
 .skip-link:focus {
   top: 10px;
 }
-[data-reveal] {
-  opacity: 0;
-  transform: translateY(25px);
-  transition:
-    opacity 0.85s ease,
-    transform 0.85s ease;
-}
-[data-reveal].visible {
-  opacity: 1;
-  transform: translateY(0);
-}
 [data-theme="rose"] {
   --paper: #faf5f1;
   --ink: #593b40;
@@ -1692,7 +1681,7 @@ footer {
   font-size: 12px;
   margin: 0 0 12px;
 }
-.time-pending {
+.ceremony-time {
   font-size: 10px;
   color: var(--muted);
   line-height: 1.8;
@@ -1705,6 +1694,18 @@ footer {
   width: 100%;
   min-height: 86px;
   margin-top: 12px;
+}
+.family-map {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  border: 0;
+  margin-bottom: 16px;
+}
+.family-address a,
+.invitation-families a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .family-address svg {
   flex-shrink: 0;
@@ -2058,9 +2059,9 @@ textarea {
   color: var(--muted);
   margin: 0;
 }
-.time-pending {
+.ceremony-time {
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 700;
   color: var(--ink);
 }
 @media (max-width: 700px) {
@@ -2095,7 +2096,7 @@ textarea {
 }
 .hero-slide {
   opacity: 0;
-  transition: opacity 0.7s ease-in-out;
+  transition: opacity 1.05s ease-in-out;
   pointer-events: none;
 }
 .hero-slide.is-active {
@@ -2103,12 +2104,13 @@ textarea {
 }
 .hero-slide img {
   object-position: var(--position, center);
-  animation: hero-drift 18s ease-in-out infinite alternate;
+  animation: hero-drift 14s ease-in-out infinite alternate;
+  animation-play-state: paused;
   transform-origin: center;
   will-change: transform;
 }
-.hero-slideshow.is-paused img {
-  animation-play-state: paused;
+.hero-slideshow.is-running .hero-slide.is-active img {
+  animation-play-state: running;
 }
 .hero-shade {
   pointer-events: none;
@@ -2129,35 +2131,46 @@ textarea {
   font-variant-numeric: tabular-nums;
   margin-right: 5px;
 }
-.slide-dots {
-  display: flex;
+.slide-picker {
+  width: clamp(74px, 11vw, 145px);
+  height: 36px;
+  margin: 0;
+  appearance: none;
+  cursor: pointer;
+  background: transparent;
+  --cover-track: repeating-linear-gradient(90deg, #ffffff90 0 3%, transparent 3% 5%);
 }
-.slide-dots button,
+.slide-picker::-webkit-slider-runnable-track {
+  height: 2px;
+  background: var(--cover-track);
+}
+.slide-picker::-moz-range-track {
+  height: 2px;
+  background: var(--cover-track);
+}
+.slide-picker::-webkit-slider-thumb {
+  appearance: none;
+  width: 10px;
+  height: 5px;
+  margin-top: -1.5px;
+  border-radius: 1px;
+  background: #fffdf6;
+}
+.slide-picker::-moz-range-thumb {
+  width: 10px;
+  height: 5px;
+  border: 0;
+  border-radius: 1px;
+  background: #fffdf6;
+}
 .slideshow-toggle {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  width: 38px;
+  display: grid;
+  place-items: center;
   height: 44px;
   padding: 0;
   color: inherit;
 }
-.slide-dots button span {
-  display: block;
-  width: 19px;
-  height: 2px;
-  background: #ffffff55;
-  transition:
-    background 0.4s,
-    transform 0.4s;
-}
-.slide-dots button[aria-current="true"] span {
-  background: #fff;
-  transform: scaleY(2);
-}
-.slide-dots button:disabled {
-  opacity: 0.3;
-}
+.slide-picker:focus-visible,
 .slideshow-controls button:focus-visible {
   outline: 1px solid #fff;
   outline-offset: -4px;
@@ -2185,12 +2198,6 @@ textarea {
   .slide-count {
     font-size: 7px;
     letter-spacing: 1px;
-  }
-  .slide-dots button {
-    width: 30px;
-  }
-  .slide-dots button span {
-    width: 15px;
   }
   .slideshow-toggle {
     width: 32px;
@@ -2469,7 +2476,7 @@ p {
 }
 .family-address p,
 .family-card .lunar-date,
-.time-pending {
+.ceremony-time {
   font-size: 16px;
 }
 .family-role,
@@ -2619,4 +2626,190 @@ textarea {
 .envelope-front > .eyebrow,
 .invitation-letter p {
   overflow-wrap: anywhere;
+}
+
+/* Portraits share a separate panel with the invitation on wide screens. */
+@media (min-width: 701px) {
+  .hero { background: #28372d; }
+  .hero-slides { left: 45%; }
+  .hero-shade {
+    background: linear-gradient(90deg, #28372d 44.9%, transparent 68%),
+                linear-gradient(0deg, #142018a8, transparent 30%);
+  }
+}
+@media (max-width: 700px) {
+  .hero {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    background: #233128;
+  }
+  .hero-slides { bottom: 32%; overflow: hidden; }
+  .hero-shade {
+    background: linear-gradient(0deg, #233128 32%, #233128bf 43%, transparent 67%),
+                linear-gradient(180deg, #16251b60, transparent 18%);
+  }
+  .hero-content { position: relative; padding: 0 24px; }
+  .hero h1 { font-size: clamp(52px, 13vw, 76px); margin: 10px 0; }
+  .hero-content > p { margin: 0 0 14px; }
+  .hero-bottom {
+    position: relative;
+    inset: auto;
+    margin: 16px 24px 28px;
+    padding-top: 12px;
+    align-items: center;
+  }
+  .hero-bottom .cat-guide-hero { width: 90px; flex-shrink: 0; }
+}
+/* Native scroll snap keeps touch momentum and centers the selected photograph. */
+.gallery-backdrop {
+  padding-inline: 0;
+  background: #152119e8;
+}
+.modal-gallery {
+  width: min(100%, 1120px);
+  padding-block: 48px 0;
+}
+.modal-gallery .close-modal {
+  top: 0;
+  right: max(14px, env(safe-area-inset-right));
+  width: 44px;
+  height: 44px;
+}
+.album-rail {
+  --slot-width: min(78%, 48svh, 550px);
+  display: flex;
+  align-items: center;
+  position: relative;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  user-select: none;
+  cursor: grab;
+}
+.album-rail::-webkit-scrollbar { display: none; }
+.album-rail[data-dragging] { scroll-snap-type: none; cursor: grabbing; }
+.album-rail:not([data-dragging]) .album-slot[data-active="false"] { cursor: pointer; }
+.album-slot {
+  padding: 0;
+  background: transparent;
+  cursor: inherit;
+  display: grid;
+  place-items: center;
+  flex: 0 0 var(--slot-width);
+  height: min(72svh, 117vw, 825px);
+  min-width: 0;
+  scroll-snap-align: center;
+}
+.album-slot:first-child { margin-left: calc((100% - var(--slot-width)) / 2); }
+.album-slot:last-child { margin-right: calc((100% - var(--slot-width)) / 2); }
+.album-slot img {
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  min-height: 0;
+  border-radius: 12px;
+  object-fit: contain;
+  pointer-events: none;
+  opacity: .48;
+  transform: scale(.88);
+  transition: opacity .25s, transform .3s ease-out;
+}
+.album-slot[data-active="true"] img { opacity: 1; transform: none; }
+.album-position {
+  text-align: center;
+  margin: 14px 0 0;
+  font: 500 12px/1.5 var(--sans);
+  letter-spacing: .15em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The invitation introduces both families, even when just one hosts the guests. */
+.family-overview {
+  max-width: 960px;
+  margin: clamp(36px, 5vw, 70px) auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  text-align: center;
+}
+.family-overview > div { padding-inline: 5%; }
+.family-overview > div + div { border-left: 1px solid var(--line); }
+.family-overview h3 {
+  margin: 12px 0;
+  font: italic 400 clamp(34px, 4vw, 50px)/1.15 var(--serif);
+}
+.family-overview p { margin: 3px 0; font-size: 16px; }
+.family-overview address {
+  max-width: 32ch;
+  margin: 12px auto 0;
+  font: 400 15px/1.7 var(--sans);
+  text-wrap: balance;
+}
+.family-layout.single-host {
+  max-width: 620px;
+  margin-inline: auto;
+  grid-template-columns: minmax(0, 1fr);
+}
+.family-card h3 { font-size: clamp(32px, 3vw, 46px); }
+.occasion {
+  width: 100%;
+  padding: 24px 0;
+  border-top: 1px solid var(--line);
+}
+.occasion h4 {
+  font: italic 400 clamp(25px, 2.4vw, 32px)/1.3 var(--serif);
+  margin: 0;
+}
+.occasion time {
+  display: grid;
+  gap: 4px;
+  margin-block: 8px;
+  font-size: 16px;
+}
+.occasion time strong {
+  font: 400 clamp(38px, 3.5vw, 48px)/1.2 var(--serif);
+  color: var(--ink);
+  font-variant-numeric: lining-nums;
+}
+.occasion .lunar-date { font-size: 14px; margin: 0; color: #626755; }
+.occasion + .family-address { margin: 0; border-top: 1px solid var(--line); }
+.wedding-day.meal { background: var(--accent); box-shadow: 0 0 0 4px #58644e14; }
+.meal .calendar-date-note { color: var(--accent); }
+.countdown-target { margin: 16px auto 0; line-height: 1.7; text-wrap: balance; }
+.letter-schedule { width: 100%; }
+.letter-schedule > div {
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+}
+.letter-schedule p { margin: 4px 0; }
+.letter-schedule p:last-child { font-weight: 500; }
+.letter-schedule strong { font: italic 400 26px/1.4 var(--serif); }
+.invitation-families:has(> :only-child) { grid-template-columns: 1fr; }
+.invitation:not(.is-open) .invitation-letter { position: absolute; inset: 0; }
+.invitation:not(.is-open) { min-height: min(520px, 85svh); }
+.celebration .center p { max-width: 64ch; margin-inline: auto; text-wrap: balance; overflow-wrap: anywhere; }
+.envelope-front > .eyebrow {
+  inset: 0 18px calc(50% + 54px);
+  display: grid;
+  place-items: center;
+  overflow: auto;
+  text-align: center;
+}
+.envelope-lines { pointer-events: none; }
+@media (max-width: 640px) {
+  .family-overview { grid-template-columns: 1fr; gap: 24px; }
+  .family-overview > div + div {
+    border: 0;
+    border-top: 1px solid var(--line);
+    padding-top: 24px;
+  }
+  .family-actions { justify-content: center; column-gap: 24px; }
+  .invitation-families { grid-template-columns: 1fr; }
+  .invitation-families > div + div { border: 0; padding: 12px 0 0; }
+  .hero-names small { letter-spacing: 0; font-size: 12px; }
+  .countdown-target { max-width: 28ch; font-size: 14px; }
 }

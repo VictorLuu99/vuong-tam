@@ -18,5 +18,6 @@ credentials.md
 output/
 outputs/
 
-# Keep full-resolution draft originals local; optimized copies are in public/images/draft.
+# Full-resolution originals stay local. The site serves optimized copies.
 images-draft/
+/images/

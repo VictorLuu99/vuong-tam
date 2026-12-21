@@ -16,11 +16,13 @@ Mở http://127.0.0.1:5173. Build: `npm run build`; xem bản build: `npm run pr
 Trang chủ dành cho khách xem thiệp. Trang /admin quản lý người nhận. Khi có ảnh/câu chuyện/nhạc/video mới, gửi qua chat để cập nhật trực tiếp mã nguồn.
 
 - Nội dung chính thức tập trung tại `src/content.js`; không đọc nội dung từ localStorage. Các bản tùy chỉnh cũ trên trình duyệt không còn ảnh hưởng tới thiệp.
-- Ngày cưới 17/01/2027 lúc 10h sáng (dự kiến) cho cả hai gia đình; ngày âm lịch giữ theo thông tin hai bạn cung cấp. Đếm ngược và lịch .ics cùng dùng 10:00 UTC+7. Lịch tháng 1/2027 đánh đỏ ngày 17.
+- Bữa cơm thân mật ngày 16/01/2027 tại tư gia nhà trai lúc 16h00 và nhà gái lúc 16h30. Lễ Thành Hôn ngày 17/01/2027 tại tư gia nhà gái lúc 09h00 và nhà trai lúc 11h00. Giờ Việt Nam.
+- Thiệp chung `/` có đủ bốn sự kiện. Thiệp `/nha-trai` và `/nha-gai` giới thiệu cả hai gia đình, chỉ hiển thị lịch, bản đồ và hộp quà của bên mời. Đồng hồ đếm đến sự kiện tiếp theo của phiên bản đang xem. Tệp .ics chứa các sự kiện của phiên bản hoặc gia đình đã chọn.
+- Điền tên bố mẹ kèm cách xưng hô vào `parents` của mỗi gia đình trong `src/content.js`. Danh sách trống sẽ không hiện trên thiệp.
 - Câu chuyện có sáu chương viết thử (hư cấu theo yêu cầu), nằm trong `src/storyContent.js`; thay từng đoạn bằng kỷ niệm thật khi có nội dung.
-- Hai gia đình có địa chỉ, link mở Google Maps và nút lưu lịch riêng; không nhúng iframe bản đồ.
+- Mỗi gia đình có địa chỉ bấm được, bản đồ Google Maps nhúng và nút lưu lịch riêng.
 - Form RSVP dành cho khách vẫn lưu thử vào localStorage (`wedding-rsvps`); chưa gửi hồi đáp tới backend.
-- Trước khi công bố, bổ sung giờ tổ chức, thay ảnh minh họa và cân nhắc meta `noindex`.
+- Trước khi công bố, thay ảnh minh họa và cân nhắc meta `noindex`.
 
 ## Lưu trữ ảnh, âm thanh, video và tệp khác
 
@@ -34,7 +36,7 @@ Nhạc cưới là “Váy Cưới” — ERIK x Kai Đinh, file MP3 do người
 
 ## Thiết kế & tương tác
 
-Hero tự chuyển ảnh sau 2 giây, lặp 1 → 2 → 3 → 4 → 1, bằng crossfade 0,7 giây và zoom chậm; nút chọn ảnh sẽ tạm dừng để xem, có nút tiếp tục; tự dừng khi ngoài màn hình/tab ẩn/mở hộp thoại và tắt autoplay khi reduced motion. Danh sách ảnh và vị trí crop desktop/mobile nằm trong `heroSlides` ở `src/content.js`. Chữ xuất hiện theo nhịp, nội dung hiện khi cuộn, ảnh kiểu giấy in, thiệp niêm phong mở 3D kèm cánh giấy, album lightbox có điều khiển bằng bàn phím, nhạc nền có nút tắt, đếm ngược, tải lịch .ics, form RSVP mẫu, nội dung cập nhật trực tiếp qua source. Có responsive, focus trap cho hộp thoại, Escape để đóng, hỗ trợ `prefers-reduced-motion`.
+Hero tự chuyển ảnh sau 2,75 giây qua các ảnh đôi đã xáo trộn, bằng crossfade và zoom chậm; thanh chọn ảnh sẽ tạm dừng để xem, có nút tiếp tục; tự dừng khi ngoài màn hình/tab ẩn/mở hộp thoại và tắt autoplay khi reduced motion. Danh sách ảnh và vị trí crop desktop/mobile nằm ở `src/weddingPhotos.js`. Chữ xuất hiện theo nhịp, nội dung hiện khi cuộn, ảnh kiểu giấy in, thiệp niêm phong mở 3D kèm cánh giấy, album lightbox có điều khiển bằng bàn phím, nhạc nền có nút tắt, đếm ngược, tải lịch .ics, form RSVP mẫu, nội dung cập nhật trực tiếp qua source. Có responsive, focus trap cho hộp thoại, Escape để đóng, hỗ trợ `prefers-reduced-motion`.
 
 ## Nguồn tham khảo
 
@@ -93,15 +95,15 @@ Commit và push lên `main` để lưu mã nguồn. Khi có yêu cầu phát hà
 
 `src/storyContent.js` chứa 6 chương: chú rể, cô dâu, cuộc gặp gỡ, chặng đường yêu, lời hẹn ước, đám cưới/khởi đầu mới. Trình bày như quyển sách, chọn chương hoặc đọc tiến/lùi; đây là nội dung dựng thử, không phải các sự kiện đã được xác nhận.
 
-Album hiện dùng đủ 20 ảnh riêng biệt do người dùng cung cấp trong images-draft. Mỗi trang dùng 18 ô: 2 ảnh lớn (4 ô/ảnh), 2 ảnh vừa (2 ô/ảnh), 6 ảnh nhỏ (1 ô/ảnh). Desktop 6 cột, mobile xếp lại 2 cột; hai trang có nhịp bố cục khác nhau. Mỗi mục có id, src, caption và position trong `src/content.js`; thay các mục bằng ảnh thật sau. Hiển thị 10 ảnh/trang, tổng 2 trang (10 + 10), bố cục mosaic lớn/vừa/nhỏ, tải ảnh lười và lightbox duyệt đủ cả 20 ảnh bằng nút/bàn phím.
+Mỗi lượt mở thiệp xáo bộ ảnh một lần. Sáu chương chọn ảnh theo nội dung, phần trình chiếu dùng các ảnh đôi còn lại. Album hiển thị toàn bộ ảnh theo thứ tự đã xáo, mỗi trang tối đa 10 ảnh. Chọn ảnh để xem lớn tại đúng vị trí trong album. Vuốt ngang, kéo chuột hoặc dùng phím mũi tên để xem các ảnh liền kề.
 
 Câu chuyện và album mở rộng chưa commit/deploy.
 
-Our Story hiện tự chuyển chương mỗi 5 giây và lặp lại từ đầu, ảnh/nội dung chuyển mờ mượt; khung giữ chiều cao ổn định, không tự kéo vị trí cuộn trang. Có nút tạm dừng để đọc; chọn chương thủ công sẽ dừng autoplay. Tạm ngừng khi ra khỏi vùng nhìn, tab ẩn, mở hộp thoại hoặc reduced motion. Đã bỏ khối giới thiệu “Chẳng cần một tình yêu hoàn hảo…”; nút cuộn từ hero dẫn thẳng tới Our Story. Chưa commit/deploy những chỉnh sửa này.
+Our Story tự chuyển chương mỗi 5 giây và dừng ở chương cuối, ảnh/nội dung chuyển mờ mượt; khung giữ chiều cao ổn định, không tự kéo vị trí cuộn trang. Có nút tạm dừng để đọc; chọn chương thủ công sẽ dừng autoplay. Tạm ngừng khi ra khỏi vùng nhìn, tab ẩn, mở hộp thoại hoặc reduced motion. Đã bỏ khối giới thiệu “Chẳng cần một tình yêu hoàn hảo…”; nút cuộn từ hero dẫn thẳng tới Our Story. Chưa commit/deploy những chỉnh sửa này.
 
-## Ảnh nháp người dùng cung cấp
+## Bộ ảnh cưới
 
-Website đã thay toàn bộ ảnh stock bằng 20 ảnh từ `images-draft/`. Bản gốc giữ nguyên và không đưa vào Git; bản WebP tối ưu nằm ở `public/images/draft/`. Bản đồ tên gốc → đường dẫn web và thứ tự xáo trộn cố định ở `src/draftPhotos.js`. Album dùng đủ 20 ảnh riêng biệt; hero và từng chương lấy một số ảnh từ cùng bộ này. UI và lightbox chỉ hiển thị tiêu đề ảnh; tên file gốc được giữ trong cấu hình để đối chiếu về sau. Đây là bản thử local, chưa commit/push/deploy.
+Album gồm 20 ảnh từ bộ prewedding trên Google Drive. Website dùng các bản WebP đã xoay theo EXIF, bỏ metadata và xuất hai cỡ trong `public/images/album/`. Mã ảnh trong `src/weddingPhotos.js` khớp với tên gốc `DOE_XXXX.jpg`.
 
 ## Link thiệp theo người nhận
 
@@ -110,19 +112,21 @@ Thêm một tham số vào địa chỉ trang chủ. Điền tên và cách xưn
 - Cá nhân: `/?friend=Anh+Minh`
 - Nhóm, công ty hoặc tổ chức: `/?group=Tập+thể+Công+ty+An+Phát`
 
+Cả ba đường dẫn đều nhận `friend` và `group`, ví dụ `/nha-trai?friend=Anh+Minh` và `/nha-gai?group=Nhóm+đại+học`. Các thiệp đã tạo trước migration `0003_invitation_side.sql` mặc định là thiệp chung.
+
 Tên nằm ngay trong link. Dùng dấu `+` cho khoảng trắng, `%26` cho dấu `&` và `%2B` cho dấu cộng trong tên. Khi tạo link bằng mã, dùng `URLSearchParams` để mã hóa giá trị. Link trống dùng lời mời chung. Nếu cả hai tham số đều có tên, thiệp dùng `friend`.
 
 ### Quản trị người nhận
 
 Chạy `npm run dev:admin` và mở `http://127.0.0.1:8788/admin`. Lệnh này build giao diện, áp dụng migrations vào D1 local và chạy cả API bằng Wrangler Pages. Đặt `ADMIN_TOKEN` trong `.dev.vars` để đăng nhập local. Trình duyệt giữ khóa trong bộ nhớ đến khi tải lại trang hoặc đăng xuất.
 
-Chọn loại người nhận, nhập tên cùng cách xưng hô, bấm **Tạo link mời**, sau đó **Sao chép link**. Khi sửa tên hoặc loại người nhận, hãy gửi link mới. Link đã gửi giữ tên ban đầu. Các link sinh tại localhost dành cho xem thử; mở /admin trên tên miền công khai để tạo link gửi khách.
+Chọn phiên bản thiệp (chung, nhà trai hoặc nhà gái), chọn loại người nhận, nhập tên cùng cách xưng hô, bấm **Tạo link mời**, sau đó **Sao chép link**. Khi sửa phiên bản, tên hoặc loại người nhận, hãy gửi link mới. Link đã gửi giữ tên ban đầu. Các link sinh tại localhost dành cho xem thử; mở /admin trên tên miền công khai để tạo link gửi khách.
 
 API Pages Functions dùng binding D1 `DB`. Trước khi triển khai lần đầu, đặt khóa production bằng `wrangler pages secret put ADMIN_TOKEN --project-name vuong-tam`, áp dụng `wrangler d1 migrations apply DB --remote`. Các lần phát hành website thực hiện theo [AGENTS.md](AGENTS.md). Khóa quản trị nên là chuỗi ngẫu nhiên dài. Mỗi môi trường dùng khóa riêng.
 
 ## Mèo mở thiệp và dẫn đường
 
-Bấm **Mở thiệp** để mèo kéo rèm thêu. Sau đó một bé mèo tự chạy khắp màn hình và đi cùng khách khi cuộn trang. Bé đổi hướng, nghỉ chân và thi thoảng nói một câu về ngày cưới. Sửa lời thoại trong `src/CatGuide.jsx`. Nút hiệu ứng có thể ẩn mèo. Mèo cũng nghỉ khi khách mở hộp thoại hoặc khi thiết bị bật giảm chuyển động.
+Bấm **Mở thiệp** để mèo kéo rèm thêu. Sau đó một bé mèo thỉnh thoảng đi bộ sát mép dưới màn hình. Khi dừng lại, bé ngồi nghỉ, ăn, gãi đầu, gãi tai, cười hoặc nói một lời chúc cưới. Sửa lời thoại trong `src/CatGuide.jsx`. Nút hiệu ứng có thể ẩn mèo. Mèo cũng nghỉ khi khách mở hộp thoại hoặc khi thiết bị bật giảm chuyển động.
 
 - Chỉnh nhịp kéo rèm trong `src/OpeningCurtain.jsx`. Workspace đã cài [skill gsap-timeline của GreenSock](https://skills.sh/greensock/gsap-skills/gsap-timeline) tại `.agents/skills/gsap-timeline`.
 - Chỉnh chuyển động của mèo trong `src/cat-guide.css`. Mèo mướp vàng có bốn khung chạy cùng các dáng ngồi, cười, rưng rưng và ăn. Nguồn ảnh mèo, ảnh rèm và prompt được ghi trong `ASSET_CREDITS.md`.

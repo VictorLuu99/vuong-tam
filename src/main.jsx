@@ -20,25 +20,30 @@ import {
   Play,
   Sparkles,
 } from "lucide-react";
+import Guestbook from "./Guestbook";
+import AlbumViewer from "./AlbumViewer";
+import { createVisitPhotos } from "./weddingPhotos";
+import { storyChapters } from "./storyContent";
 import { wedding } from "./content";
 import StoryBook from "./StoryBook";
 import "./style.css";
 import { CatGuide, RoamingCat } from "./CatGuide";
+import useAutoScroll from "./useAutoScroll";
 import OpeningCurtain from "./OpeningCurtain";
 import {
   AmbientCelebration,
   CelebrationCanvas,
   celebrate,
 } from "./MotionEffects";
+import { calendarData, fmtDate, fmtDay, fmtTime, invitationFor } from "./invitations";
 
-const fmtDate = (date) =>
-  new Intl.DateTimeFormat("vi-VN", {
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-  })
-    .format(new Date(date))
-    .replaceAll("/", " . ");
+const { host, hosts, families, names, location: venue, events } =
+  invitationFor(wedding, window.location.pathname);
+const ceremony = wedding.events.find(event => event.id === "ceremony");
+const eventsFor = family => events.filter(event => event.family.id === family.id);
+const scheduleLabel = event => hosts
+  .map(family => `${family.label} ${fmtTime(event.times[family.id])}`)
+  .join(" · ");
 const initials = (name) => name.trim().split(/\s+/).at(-1)?.[0] || "♡";
 function App() {
   const config = wedding;
@@ -56,9 +61,29 @@ function App() {
     window.scrollTo({ top: 0, behavior: "instant" });
     document.querySelector(".brand")?.focus({ preventScroll: true });
   }, [introVisible]);
+  const [{ gallery, covers, chapters }] = useState(() => createVisitPhotos(storyChapters));
   const [galleryPage, setGalleryPage] = useState(0);
   const galleryPageSize = 10;
-  const galleryPages = Math.ceil(config.gallery.length / galleryPageSize);
+  const galleryPages = Math.ceil(gallery.length / galleryPageSize);
+  const pageStart = galleryPage * galleryPageSize;
+  const pagePhotos = gallery.slice(pageStart, pageStart + galleryPageSize);
+  const fullPage = pagePhotos.length === galleryPageSize;
+  const galleryGrid = useRef(null);
+  useEffect(() => {
+    if (introVisible || navigator.connection?.saveData || /2g/.test(navigator.connection?.effectiveType)) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      // Warm only the first pair when the visitor approaches this page of the album.
+      for (const item of gallery.slice(pageStart, pageStart + 2)) {
+        const image = new Image();
+        image.fetchPriority = "low";
+        image.src = item.src;
+      }
+    }, { rootMargin: "500px 0px" });
+    observer.observe(galleryGrid.current);
+    return () => observer.disconnect();
+  }, [gallery, pageStart, introVisible]);
   const [effectsOn, setEffectsOn] = useState(true);
   const [reducedMotion, setReducedMotion] = useState(
     () => matchMedia("(prefers-reduced-motion: reduce)").matches,
@@ -73,14 +98,14 @@ function App() {
     document.documentElement.dataset.effects =
       effectsOn && !reducedMotion ? "on" : "off";
   }, [effectsOn, reducedMotion]);
+  const [opening, setOpening] = useState(false);
+  useAutoScroll(opening, !introVisible, effectsOn && !reducedMotion);
   const [menu, setMenu] = useState(false),
     [modal, setModal] = useState(null),
     [photo, setPhoto] = useState(0),
     [playing, setPlaying] = useState(false),
     [toast, setToast] = useState(""),
-    [opened, setOpened] = useState(false),
-    [rsvp, setRsvp] = useState(false),
-    [remaining, setRemaining] = useState([0, 0, 0, 0]);
+    [opened, setOpened] = useState(false);
   const audio = useRef(null),
     returnFocus = useRef(null),
     modalRef = useRef(null);
@@ -95,28 +120,8 @@ function App() {
   }, [toast]);
   useEffect(() => {
     document.documentElement.dataset.theme = config.theme;
-    document.title = `${config.groom} & ${config.bride} — Một đời, bên nhau`;
+    document.title = `${names.join(" & ")} — ${host?.label ?? "Một đời, bên nhau"}`;
   }, [config]);
-  useEffect(() => {
-    const tick = () => {
-      const s = Math.max(
-        0,
-        Math.floor(
-          (new Date(`${config.date}T${config.time}:00+07:00`) - Date.now()) /
-            1000,
-        ),
-      );
-      setRemaining([
-        Math.floor(s / 86400),
-        Math.floor(s / 3600) % 24,
-        Math.floor(s / 60) % 60,
-        s % 60,
-      ]);
-    };
-    tick();
-    const timer = setInterval(tick, 1000);
-    return () => clearInterval(timer);
-  }, [config.date, config.time]);
   useEffect(() => {
     if (introVisible) return;
     const elements = [...document.querySelectorAll("[data-reveal]")];
@@ -136,9 +141,9 @@ function App() {
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
-          if (entry.isIntersecting) entry.target.classList.add("visible");
-          else if (!entry.target.contains(document.activeElement))
-            entry.target.classList.remove("visible");
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add("visible");
+          observer.unobserve(entry.target);
         });
       },
       { threshold: 0, rootMargin: "0px 0px -18px 0px" },
@@ -156,14 +161,6 @@ function App() {
     );
     const key = (e) => {
       if (e.key === "Escape") setModal(null);
-      if (modal === "gallery") {
-        if (e.key === "ArrowRight")
-          setPhoto((p) => (p + 1) % config.gallery.length);
-        if (e.key === "ArrowLeft")
-          setPhoto(
-            (p) => (p + config.gallery.length - 1) % config.gallery.length,
-          );
-      }
       if (e.key === "Tab") {
         const els = Array.from(
           modalRef.current?.querySelectorAll(
@@ -189,7 +186,7 @@ function App() {
       document.removeEventListener("keydown", key);
       returnFocus.current?.focus();
     };
-  }, [modal, config.gallery.length]);
+  }, [modal]);
   const startMusic = useCallback(async () => {
     const player = audio.current;
     if (!player || !player.paused) return;
@@ -202,49 +199,21 @@ function App() {
       }
     }
   }, []);
+  const openInvitation = useCallback(() => {
+    setOpening(true);
+    void startMusic();
+  }, [startMusic]);
   function toggleMusic() {
     if (audio.current?.paused) void startMusic();
     else audio.current?.pause();
   }
-  function calendar(family) {
-    const esc = (x) =>
-      x
-        .replace(/\\/g, "\\\\")
-        .replace(/\n/g, "\\n")
-        .replace(/,/g, "\\,")
-        .replace(/;/g, "\\;");
-    const day = config.date.replaceAll("-", "");
-    const start =
-      new Date(`${config.date}T${config.time}:00+07:00`)
-        .toISOString()
-        .replace(/[-:]/g, "")
-        .split(".")[0] + "Z";
-    const stamp =
-      new Date().toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
-    const locations = family
-      ? family.address
-      : config.families.map((f) => `${f.label}: ${f.address}`).join("; ");
-    const data = [
-      "BEGIN:VCALENDAR",
-      "VERSION:2.0",
-      "PRODID:-//Wedding//VI",
-      "BEGIN:VEVENT",
-      `UID:wedding-${day}-${family?.id || "both"}@local`,
-      `DTSTAMP:${stamp}`,
-      `DTSTART:${start}`,
-      `SUMMARY:${esc(`Đám cưới ${config.groom} & ${config.bride}${family ? ` — ${family.label}` : ""}`)}`,
-      `LOCATION:${esc(locations)}`,
-      `DESCRIPTION:${esc(`${config.lunarDate}. ${config.timeLabel} (giờ Việt Nam)${config.timeTentative ? " — giờ dự kiến" : ""}.`)}`,
-      "END:VEVENT",
-      "END:VCALENDAR",
-      "",
-    ].join("\r\n");
+  function calendar(family = host) {
     download(
-      data,
+      calendarData(family ? eventsFor(family) : events, names),
       `ngay-chung-minh${family ? "-" + family.id : ""}.ics`,
       "text/calendar",
     );
-    notify("Đã tải lịch ngày cưới kèm giờ tổ chức dự kiến về máy.");
+    notify("Đã tải lịch bữa cơm và lễ thành hôn về máy.");
   }
   function download(data, name, type) {
     const url = URL.createObjectURL(new Blob([data], { type }));
@@ -254,10 +223,10 @@ function App() {
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
-  const giftFamily = config.families.find(
+  const giftFamily = hosts.find(
     (family) => modal === `gift-${family.id}`,
   );
-  const monogram = `${initials(config.groom)}${initials(config.bride)}`;
+  const monogram = names.map(initials).join("");
   const nav = [
     ["Câu chuyện", "#story"],
     ["Khoảnh khắc", "#moments"],
@@ -294,7 +263,7 @@ function App() {
             </a>
           ))}
           <a className="nav-rsvp" href="#rsvp" onClick={() => setMenu(false)}>
-            Bạn sẽ đến chứ? <ArrowUpRight size={14} />
+            Gửi lời chúc <ArrowUpRight size={14} />
           </a>
         </nav>
         <button
@@ -309,13 +278,13 @@ function App() {
       <main id="main" inert={modal || introVisible ? true : undefined}>
         <section className="hero" aria-label="Lời mời cưới">
           <HeroSlideshow
-            slides={config.heroSlides}
-            suspended={Boolean(modal) || introVisible}
+            slides={covers}
+            suspended={Boolean(modal) || introVisible || !effectsOn}
           />
           <div className="hero-shade" />
           <div className="hero-top">
             <span>A LITTLE MOMENT. A LIFETIME OF LOVE.</span>
-            <span>EST. {new Date(config.date).getFullYear()}</span>
+            <span>EST. {ceremony.date.slice(0, 4)}</span>
           </div>
           <div className="hero-content">
             <span className="eyebrow light">WE’RE GETTING MARRIED</span>
@@ -342,19 +311,23 @@ function App() {
           </div>
           <div className="hero-bottom">
             <div className="hero-names">
-              {config.groom} <span>&</span> {config.bride}
+              {names[0]} <span>&</span> {names[1]}
               <small>
-                {fmtDate(config.date)} <span>·</span> {config.timeLabel}
-                {config.timeTentative ? " (dự kiến)" : ""}
-                <br />
-                {config.location}
+                {venue}
+                {config.events.map(event => (
+                  <React.Fragment key={event.id}>
+                    <br />
+                    {event.id === "meal" ? "Tiệc" : "Lễ"} · {fmtDay(event.date).slice(0, 5)}
+                    {host && ` · ${fmtTime(event.times[host.id])}`}
+                  </React.Fragment>
+                ))}
               </small>
             </div>
             <CatGuide hero href="#story">Đọc chuyện chúng mình</CatGuide>
           </div>
           <span className="side-caption">CHAPTER ONE OF FOREVER</span>
         </section>
-        <StoryBook suspended={introVisible || Boolean(modal)}>
+        <StoryBook chapters={chapters} preload={!introVisible} suspended={introVisible || Boolean(modal)}>
           <CatGuide href="#moments">Xem album cưới</CatGuide>
         </StoryBook>
         <section className="countdown section-pad">
@@ -364,21 +337,10 @@ function App() {
           <h2 data-reveal>
             Đếm từng nhịp <em>yêu thương.</em>
           </h2>
-          <div
-            data-reveal
-            className="countdown-digits"
-            aria-label="Đếm ngược đến ngày cưới"
-          >
-            {remaining.map((n, i) => (
-              <div key={i}>
-                <span>{String(n).padStart(2, "0")}</span>
-                <small>{["NGÀY", "GIỜ", "PHÚT", "GIÂY"][i]}</small>
-              </div>
-            ))}
-          </div>
-          <WeddingCalendar config={config} />
+          <Countdown />
+          <WeddingCalendar />
           <button className="text-button" onClick={() => calendar()}>
-            <CalendarDays size={16} /> Lưu ngày của chúng mình{" "}
+            <CalendarDays size={16} /> Lưu lịch tiệc và lễ{" "}
             <ArrowUpRight size={15} />
           </button>
           <div className="countdown-flower">
@@ -400,56 +362,34 @@ function App() {
             </p>
           </div>
           <div
-            className={`gallery album-grid album-mosaic mosaic-page-${galleryPage % 2}`}
+            ref={galleryGrid}
+            className={`gallery album-grid album-mosaic ${fullPage ? `mosaic-page-${galleryPage % 2}` : "album-partial"}`}
           >
-            {config.gallery
-              .slice(
-                galleryPage * galleryPageSize,
-                (galleryPage + 1) * galleryPageSize,
-              )
-              .map((item, i) => (
-                <button
-                  className="gallery-item"
-                  style={{ gridArea: String.fromCharCode(97 + i) }}
-                  data-reveal
-                  key={item.id}
-                  onClick={() => {
-                    setPhoto(galleryPage * galleryPageSize + i);
-                    setModal("gallery");
-                  }}
-                  aria-label={`Xem ảnh ${galleryPage * galleryPageSize + i + 1} phóng to`}
-                >
-                  <img
-                    src={item.src}
-                    loading="lazy"
-                    alt={item.caption}
-                    style={{ objectPosition: item.position }}
-                  />
-                  <span className="gallery-overlay">
-                    <span className="album-photo-label">
-                      <span className="album-photo-number">
-                        {String(galleryPage * galleryPageSize + i + 1).padStart(
-                          2,
-                          "0",
-                        )}
-                      </span>
-                      <span className="album-photo-caption">
-                        {item.caption}
-                      </span>
-                    </span>
-                    <ArrowUpRight size={24} />
-                  </span>
-                </button>
-              ))}
+            {pagePhotos.map((item, i) => (
+              <button
+                className="gallery-item"
+                style={fullPage ? { gridArea: String.fromCharCode(97 + i) } : undefined}
+                data-reveal
+                key={item.id}
+                onClick={() => {
+                  setPhoto(pageStart + i);
+                  setModal("gallery");
+                }}
+                aria-label={`Xem ảnh ${pageStart + i + 1}. ${item.caption}`}
+              >
+                <img
+                  src={introVisible ? undefined : item.thumb}
+                  decoding="async"
+                  loading="lazy"
+                  alt={item.caption}
+                  style={{ objectPosition: item.position }}
+                />
+              </button>
+            ))}
           </div>
           <div className="album-pagination" aria-label="Phân trang album">
             <p aria-live="polite">
-              {galleryPage * galleryPageSize + 1}–
-              {Math.min(
-                (galleryPage + 1) * galleryPageSize,
-                config.gallery.length,
-              )}{" "}
-              / {config.gallery.length} khoảnh khắc
+              {pageStart + 1}–{pageStart + pagePhotos.length} / {gallery.length} khoảnh khắc
             </p>
             <div>
               <button
@@ -474,10 +414,10 @@ function App() {
             </div>
           </div>
           <div className="gallery-footer">
-            <span>20 ẢNH NHÁP · BỐ CỤC SẼ ĐƯỢC TINH CHỈNH SAU</span>
+            <span>Chạm vào ảnh rồi lướt ngang để xem album</span>
             <span className="handwritten">Little things, big love.</span>
           </div>
-          <CatGuide href="#celebration">Xem ngày vui của hai nhà</CatGuide>
+          <CatGuide href="#celebration">Xem lịch tiệc và lễ</CatGuide>
         </section>
         <section className="quote-band">
           <span>to have & to hold</span>
@@ -488,42 +428,56 @@ function App() {
           <div className="center" data-reveal>
             <span className="eyebrow">THE DAY WE SAY “I DO”</span>
             <h2>
-              Một ngày, <em>trọn niềm vui.</em>
+              Hai gia đình, <em>một niềm vui.</em>
             </h2>
             <p>
-              Hãy đến, mang theo nụ cười và cùng chúng mình tạo nên kỷ niệm.
+              Trân trọng kính mời {recipient || "quý khách"} đến dùng bữa cơm thân mật và chung vui trong lễ thành hôn của chúng mình.
             </p>
           </div>
-          <div className="family-intro" data-reveal>
-            <span>HAI GIA ĐÌNH</span>
-            <Heart size={18} strokeWidth={1} />
-            <span>MỘT NGÀY CHUNG VUI</span>
+          <div className="family-overview" data-reveal>
+            {families.map(family => (
+              <div key={family.id}>
+                <span className="eyebrow">{family.label} · {family.id === "groom" ? "Chú rể" : "Cô dâu"}</span>
+                <h3>{config[family.id]}</h3>
+                {family.parents.map(parent => <p key={parent}>{parent}</p>)}
+                <address>{family.address}</address>
+              </div>
+            ))}
           </div>
-          <div className="event-layout family-layout">
-            {config.families.map((family) => (
+          <div className={`event-layout family-layout${host ? " single-host" : ""}`}>
+            {hosts.map((family) => (
               <article
                 className="event-card family-card"
                 data-reveal
                 key={family.id}
               >
                 <Flower2 size={32} strokeWidth={1} />
-                <span className="eyebrow">TRÂN TRỌNG KÍNH MỜI</span>
-                <h3>{family.label}</h3>
-                <span className="family-role">
-                  {family.id === "groom" ? "CHÚ RỂ" : "CÔ DÂU"}
-                </span>
-                <h4 className="family-name">{config[family.id]}</h4>
-                <div className="hairline" />
-                <div className="event-date">{fmtDate(config.date)}</div>
-                <p className="lunar-date">{config.lunarDate}</p>
-                <span className="time-pending">
-                  {config.timeLabel}
-                  {config.timeTentative ? " · Giờ dự kiến" : ""}
-                </span>
+                <span className="eyebrow">Tiệc cưới & lễ thành hôn</span>
+                <h3>Tư gia {family.label.toLowerCase()}</h3>
+                {eventsFor(family).map(event => (
+                  <div className="occasion" key={event.id}>
+                    <h4>{event.title}</h4>
+                    <time dateTime={`${event.date}T${event.time}:00+07:00`}>
+                      <strong>{fmtTime(event.time)}</strong>
+                      {fmtDate(event.date)}
+                    </time>
+                    <p className="lunar-date">{event.lunarDate}</p>
+                  </div>
+                ))}
                 <div className="family-address">
                   <MapPin size={19} strokeWidth={1} />
-                  <p>{family.address}</p>
+                  <p><a href={family.mapLink} target="_blank" rel="noreferrer">{family.address}</a></p>
                 </div>
+                <iframe
+                  className="family-map"
+                  title={`Bản đồ ${family.label.toLowerCase()}`}
+                  src={family.mapEmbed}
+                  width="600"
+                  height="450"
+                  allowFullScreen
+                  loading="lazy"
+                  referrerPolicy="strict-origin-when-cross-origin"
+                />
                 <div className="family-actions">
                   <a
                     className="text-button"
@@ -537,7 +491,7 @@ function App() {
                     className="text-button"
                     onClick={() => calendar(family)}
                   >
-                    Lưu ngày cưới <CalendarDays size={16} />
+                    Lưu lịch tiệc và lễ <CalendarDays size={16} />
                   </button>
                 </div>
                 <div className="family-gift">
@@ -569,127 +523,20 @@ function App() {
               </article>
             ))}
           </div>
-          <CatGuide href="#rsvp">Báo tin bạn sẽ đến</CatGuide>
+          <CatGuide href="#rsvp">Gửi lời chúc</CatGuide>
         </section>
-        <section id="rsvp" className="rsvp section-pad">
-          <div className="rsvp-copy" data-reveal>
-            <span className="eyebrow">SAVE A SEAT, SHARE THE LOVE</span>
-            <h2>
-              Ngày vui này,
-              <br />
-              <em>có bạn nhé?</em>
-            </h2>
-            <p>
-              Sự hiện diện của bạn là món quà đẹp nhất.
-              <br />
-              Để chúng mình chuẩn bị một chỗ ngồi thật ấm áp dành cho bạn.
-            </p>
-            <div className="rsvp-sign">
-              <Heart size={20} strokeWidth={1} /> With love, {config.groom} &{" "}
-              {config.bride}
-            </div>
-          </div>
-          <form
-            className="rsvp-form"
-            data-reveal
-            onSubmit={(e) => {
-              e.preventDefault();
-              const form = new FormData(e.currentTarget);
-              try {
-                const list = JSON.parse(
-                  localStorage.getItem("wedding-rsvps") || "[]",
-                );
-                list.push({
-                  ...Object.fromEntries(form),
-                  createdAt: new Date().toISOString(),
-                });
-                localStorage.setItem("wedding-rsvps", JSON.stringify(list));
-                celebrate(e.currentTarget, "flowers");
-                setRsvp(true);
-              } catch {
-                notify("Trình duyệt chưa lưu được. Vui lòng thử lại.");
-              }
-            }}
-          >
-            {rsvp ? (
-              <div className="success">
-                <div className="success-icon">
-                  <Check size={30} />
-                </div>
-                <h3>Cảm ơn bạn thật nhiều!</h3>
-                <p>
-                  Lời nhắn đã lưu thử trên trình duyệt này.
-                  <br />
-                  Chưa được gửi đến cô dâu, chú rể.
-                </p>
-                <button
-                  type="button"
-                  className="text-button"
-                  onClick={() => setRsvp(false)}
-                >
-                  Viết thêm lời nhắn <ArrowRight size={16} />
-                </button>
-              </div>
-            ) : (
-              <>
-                <label>
-                  Tên thân thương của bạn
-                  <input
-                    name="name"
-                    placeholder="Cho chúng mình biết tên bạn nhé"
-                    maxLength={100}
-                    required
-                    autoComplete="name"
-                  />
-                </label>
-                <div className="form-row">
-                  <label>
-                    Bạn sẽ tham dự chứ?
-                    <select name="attendance">
-                      <option value="yes">Mình chắc chắn sẽ đến ♡</option>
-                      <option value="maybe">Mình sẽ xác nhận sau</option>
-                      <option value="no">Tiếc quá, mình không đến được</option>
-                    </select>
-                  </label>
-                  <label>
-                    Số khách
-                    <select name="guests">
-                      {[1, 2, 3, 4, 5].map((n) => (
-                        <option key={n}>{n}</option>
-                      ))}
-                    </select>
-                  </label>
-                </div>
-                <label>
-                  Một lời nhắn dành cho chúng mình
-                  <textarea
-                    name="message"
-                    placeholder="Gửi chút yêu thương…"
-                    rows={3}
-                    maxLength={1000}
-                  />
-                </label>
-                <button className="button dark" type="submit">
-                  Gửi lời hồi đáp <ArrowUpRight size={17} />
-                </button>
-                <p className="form-note">
-                  Bản thử nghiệm · Hồi đáp chỉ lưu trên thiết bị của bạn.
-                </p>
-              </>
-            )}
-          </form>
-        </section>
+        <Guestbook />
         <footer>
           <div className="footer-top" data-reveal>
             <span className="eyebrow">AND SO, OUR FOREVER BEGINS.</span>
             <h2>
-              {config.groom} <em>&</em> {config.bride}
+              {names[0]} <em>&</em> {names[1]}
             </h2>
             <p>Cảm ơn vì đã là một phần trong câu chuyện của chúng mình.</p>
             <Heart size={20} strokeWidth={1} />
           </div>
           <div className="footer-bottom">
-            <span>MADE WITH LOVE · {new Date(config.date).getFullYear()}</span>
+            <span>MADE WITH LOVE · {ceremony.date.slice(0, 4)}</span>
             <button onClick={() => setModal("credits")}>Ảnh & âm nhạc</button>
             <a href="#">VỀ ĐẦU TRANG ↑</a>
           </div>
@@ -699,10 +546,13 @@ function App() {
       {introVisible && (
         <OpeningCurtain
           recipient={recipient}
-          groom={config.groom}
-          bride={config.bride}
+          names={names}
+          occasions={config.events}
+          host={host}
+          location={venue}
           reducedMotion={reducedMotion}
-          onOpen={startMusic}
+          opening={opening}
+          onOpen={openInvitation}
           onComplete={finishIntro}
         />
       )}
@@ -807,43 +657,7 @@ function App() {
               />
             )}
             {modal === "gallery" && (
-              <>
-                <img
-                  className="lightbox-photo"
-                  src={config.gallery[photo].src}
-                  alt={config.gallery[photo].caption}
-                />
-                <p className="lightbox-caption">
-                  {config.gallery[photo].caption}
-                </p>
-                <div className="lightbox-nav">
-                  <button
-                    className="icon-button"
-                    aria-label="Ảnh trước"
-                    onClick={() =>
-                      setPhoto(
-                        (photo + config.gallery.length - 1) %
-                          config.gallery.length,
-                      )
-                    }
-                  >
-                    <ChevronLeft />
-                  </button>
-                  <span>
-                    {String(photo + 1).padStart(2, "0")} /{" "}
-                    {String(config.gallery.length).padStart(2, "0")}
-                  </span>
-                  <button
-                    className="icon-button"
-                    aria-label="Ảnh tiếp"
-                    onClick={() =>
-                      setPhoto((photo + 1) % config.gallery.length)
-                    }
-                  >
-                    <ChevronRight />
-                  </button>
-                </div>
-              </>
+              <AlbumViewer gallery={gallery} initialIndex={photo} motion={effectsOn && !reducedMotion} />
             )}
             {modal === "invitation" && opened && (
               <div className="petals" aria-hidden="true">
@@ -890,29 +704,29 @@ function App() {
                   <Flower2 size={35} strokeWidth={1} />
                   <span className="eyebrow">CHÚNG MÌNH SẮP KẾT HÔN</span>
                   <h2>
-                    {config.groom}
+                    {names[0]}
                     <em>&</em>
-                    {config.bride}
+                    {names[1]}
                   </h2>
-                  <p>
-                    {greeting || "Trân trọng mời bạn"} cùng chung vui
-                    <br />
-                    trong ngày bắt đầu hành trình mới.
-                  </p>
-                  <strong>{fmtDate(config.date)}</strong>
-                  <p className="invitation-lunar">{config.lunarDate}</p>
-                  <div className="invitation-families">
-                    {config.families.map((family) => (
-                      <div key={family.id}>
-                        <span className="eyebrow">{family.label}</span>
-                        <p>{family.address}</p>
+                  <p>{greeting || "Trân trọng kính mời bạn"} đến dùng bữa cơm thân mật và dự lễ thành hôn cùng gia đình chúng mình.</p>
+                  <div className="letter-schedule">
+                    {config.events.map(event => (
+                      <div key={event.id}>
+                        <strong>{event.title}</strong>
+                        <p>{fmtDate(event.date)}</p>
+                        <p>{event.lunarDate}</p>
+                        <p>{scheduleLabel(event)}</p>
                       </div>
                     ))}
                   </div>
-                  <span className="tiny-note">
-                    {config.timeLabel}
-                    {config.timeTentative ? " · Giờ dự kiến" : ""}
-                  </span>
+                  <div className="invitation-families">
+                    {hosts.map(family => (
+                      <div key={family.id}>
+                        <span className="eyebrow">Tư gia {family.label.toLowerCase()}</span>
+                        <p><a href={family.mapLink} target="_blank" rel="noreferrer">{family.address}</a></p>
+                      </div>
+                    ))}
+                  </div>
                   <button
                     className="button dark"
                     onClick={() => {
@@ -922,7 +736,7 @@ function App() {
                         .scrollIntoView({ behavior: "smooth" });
                     }}
                   >
-                    Mình sẽ đến <ArrowUpRight size={16} />
+                    Gửi lời chúc <ArrowUpRight size={16} />
                   </button>
                 </div>
               </div>
@@ -936,9 +750,7 @@ function App() {
                   <em>cảm xúc.</em>
                 </h2>
                 <p>
-                  Bộ 20 ảnh nháp do hai bạn cung cấp. Vị trí ảnh ở trang đầu,
-                  câu chuyện và album đang được sắp xếp thử, sẽ thay đổi theo
-                  lựa chọn của hai bạn.
+                  Ảnh cưới do Quang Vượng và Thanh Tâm cung cấp.
                 </p>
                 <p>
                   Nhạc cưới:{" "}
@@ -948,9 +760,7 @@ function App() {
                   , phát từ tệp MP3 do cô dâu, chú rể cung cấp.
                 </p>
                 <p>
-                  Thông tin hai bên gia đình đã được cập nhật. Ảnh đang là bộ
-                  nháp; câu chuyện sẽ được bổ sung sau, giờ tổ chức đang là dự
-                  kiến.
+                  Câu chuyện sẽ được bổ sung sau.
                 </p>
                 <a className="text-button" href="/credits.txt" target="_blank">
                   Xem nguồn ảnh và giấy phép <ArrowUpRight size={16} />
@@ -1056,14 +866,16 @@ function GiftDetails({ family, name, notify }) {
 
 function HeroSlideshow({ slides, suspended }) {
   const root = useRef(null);
-  const [active, setActive] = useState(0);
+  const [{ active, previous }, setFrame] = useState({ active: 0, previous: null });
+  const [requested, setRequested] = useState(0);
+  const incomingImage = useRef(null);
   const [paused, setPaused] = useState(false);
   const [reduced, setReduced] = useState(
     () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
   );
   const [visible, setVisible] = useState(true);
   const [pageVisible, setPageVisible] = useState(!document.hidden);
-  const [ready, setReady] = useState([]);
+  const last = slides.length - 1;
   useEffect(() => {
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
     const change = () => setReduced(preference.matches);
@@ -1081,20 +893,41 @@ function HeroSlideshow({ slides, suspended }) {
       document.removeEventListener("visibilitychange", visibility);
     };
   }, []);
-  const running = !paused && !reduced && visible && pageVisible && !suspended;
+  const running = active < last && !paused && !reduced && visible && pageVisible && !suspended;
   useEffect(() => {
-    if (!running || ready.length < 2) return;
-    const timer = setTimeout(() => {
-      for (let step = 1; step < slides.length; step++) {
-        const next = (active + step) % slides.length;
-        if (ready.includes(next)) {
-          setActive(next);
-          break;
+    if (!running || requested !== active) return;
+    const timer = setTimeout(() => setRequested(active + 1), 2750);
+    return () => clearTimeout(timer);
+  }, [active, requested, running]);
+
+  useEffect(() => {
+    if (active === requested) return;
+    let cancelled = false;
+    const image = incomingImage.current;
+    async function showWhenReady() {
+      try {
+        await image.decode();
+      } catch {
+        if (cancelled) return;
+        image.src = slides[requested].thumb;
+        try {
+          await image.decode();
+        } catch {
+          if (!cancelled) {
+            if (requested < last) setRequested(requested + 1);
+            else {
+              setPaused(true);
+              setRequested(active);
+            }
+          }
+          return;
         }
       }
-    }, 2000);
-    return () => clearTimeout(timer);
-  }, [active, running, ready, slides.length]);
+      if (!cancelled) setFrame({ active: requested, previous: active });
+    }
+    void showWhenReady();
+    return () => { cancelled = true; };
+  }, [active, requested, last, slides]);
   return (
     <div
       ref={root}
@@ -1104,64 +937,59 @@ function HeroSlideshow({ slides, suspended }) {
       aria-label="Những khoảnh khắc của chúng mình"
     >
       <div className="hero-slides">
-        {slides.map((slide, index) => (
-          <div
+        {slides.map((slide, index) => {
+          if (index !== active && index !== previous && index !== requested && (!running || index !== active + 1)) return null;
+          return <div
             key={slide.src}
             className={`hero-slide ${index === active ? "is-active" : ""}`}
             aria-hidden={index !== active}
           >
             <img
+              ref={index === requested ? incomingImage : undefined}
               src={slide.src}
-              alt={slide.alt}
-              fetchPriority={index === 0 ? "high" : "low"}
+              alt={slide.caption}
+              fetchPriority={index === 0 ? "auto" : "low"}
               decoding="async"
               style={{
                 "--position": slide.position,
-                "--mobile-position": slide.mobilePosition,
-              }}
-              onLoad={async (e) => {
-                const image = e.currentTarget;
-                try {
-                  await image.decode();
-                } catch {}
-                setReady((current) =>
-                  current.includes(index) ? current : [...current, index],
-                );
+                "--mobile-position": slide.position,
               }}
             />
-          </div>
-        ))}
+          </div>;
+        })}
       </div>
       <div className="slideshow-controls">
         <span className="slide-count" aria-live="off">
           {String(active + 1).padStart(2, "0")} /{" "}
           {String(slides.length).padStart(2, "0")}
         </span>
-        <div className="slide-dots">
-          {slides.map((slide, index) => (
-            <button
-              key={slide.src}
-              disabled={!ready.includes(index)}
-              aria-label={`Xem ảnh bìa ${index + 1}`}
-              aria-current={index === active ? "true" : undefined}
-              onClick={() => {
-                setActive(index);
-                setPaused(true);
-              }}
-            >
-              <span />
-            </button>
-          ))}
-        </div>
+        <input
+          className="slide-picker"
+          type="range"
+          min={1}
+          max={slides.length}
+          value={requested + 1}
+          aria-label="Chọn ảnh bìa"
+          aria-valuetext={`Ảnh ${requested + 1} trong ${slides.length}`}
+          onChange={(event) => {
+            setPaused(true);
+            setRequested(Number(event.target.value) - 1);
+          }}
+        />
         {!reduced && (
           <button
             className="slideshow-toggle"
             aria-label={
-              paused ? "Tiếp tục trình chiếu" : "Tạm dừng trình chiếu"
+              active === last ? "Phát lại ảnh bìa" : paused ? "Tiếp tục trình chiếu" : "Tạm dừng trình chiếu"
             }
-            onClick={() => setPaused((value) => !value)}
+            onClick={() => {
+              if (active === last) {
+                setRequested(0);
+                setPaused(false);
+              } else setPaused((value) => !value);
+            }}
           >
-            {paused ? <Play size={13} /> : <Pause size={13} />}
+            {active === last || paused ? <Play size={13} /> : <Pause size={13} />}
           </button>
         )}
       </div>
@@ -1169,8 +997,38 @@ function HeroSlideshow({ slides, suspended }) {
   );
 }
 
-function WeddingCalendar({ config }) {
-  const [year, month, selected] = config.date.split("-").map(Number);
+function Countdown() {
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+  const next = events.find(event => event.start > now);
+  if (!next) return null;
+  const seconds = Math.ceil((next.start - now) / 1000);
+  const remaining = [
+    Math.floor(seconds / 86400),
+    Math.floor(seconds / 3600) % 24,
+    Math.floor(seconds / 60) % 60,
+    seconds % 60,
+  ];
+  return (
+    <>
+      <p className="countdown-target">{next.title} · {next.family.label} · {fmtTime(next.time)} ngày {fmtDay(next.date)}</p>
+      <div data-reveal className="countdown-digits" aria-label={`Đếm ngược đến ${next.title} ${next.family.label}`}>
+        {remaining.map((n, i) => (
+          <div key={i}>
+            <span>{String(n).padStart(2, "0")}</span>
+            <small>{["NGÀY", "GIỜ", "PHÚT", "GIÂY"][i]}</small>
+          </div>
+        ))}
+      </div>
+    </>
+  );
+}
+
+function WeddingCalendar() {
+  const [year, month] = ceremony.date.split("-").map(Number);
   const offset = (new Date(Date.UTC(year, month - 1, 1)).getUTCDay() + 6) % 7;
   const count = new Date(Date.UTC(year, month, 0)).getUTCDate();
   const cells = Array.from(
@@ -1180,6 +1038,7 @@ function WeddingCalendar({ config }) {
       return day > 0 && day <= count ? day : null;
     },
   );
+  const byDay = new Map(wedding.events.map(event => [Number(event.date.slice(-2)), event]));
   return (
     <div className="wedding-calendar" data-reveal>
       <span className="eyebrow">SAVE OUR DATE</span>
@@ -1204,14 +1063,8 @@ function WeddingCalendar({ config }) {
                 <td key={i}>
                   {day && (
                     <span
-                      className={
-                        day === selected ? "wedding-day" : "calendar-day"
-                      }
-                      aria-label={
-                        day === selected
-                          ? `${day}/${month}/${year} — Ngày cưới của Quang Vượng và Thanh Tâm`
-                          : undefined
-                      }
+                      className={byDay.has(day) ? `wedding-day ${byDay.get(day).id}` : "calendar-day"}
+                      aria-label={byDay.has(day) ? `${day}/${month}/${year} — ${byDay.get(day).title}` : undefined}
                     >
                       {day}
                     </span>
@@ -1222,13 +1075,17 @@ function WeddingCalendar({ config }) {
           ))}
         </tbody>
       </table>
-      <p className="calendar-date-note">
-        <Heart size={14} fill="currentColor" aria-hidden="true" /> {selected}.
-        {String(month).padStart(2, "0")}.{year} · {config.timeLabel}
-      </p>
-      {config.timeTentative && (
-        <p className="calendar-time-note">Giờ tổ chức dự kiến · Giờ Việt Nam</p>
-      )}
+      {wedding.events.map(event => (
+        <div key={event.id} className={event.id}>
+          <p className="calendar-date-note">
+            <Heart size={14} fill="currentColor" aria-hidden="true" />
+            {fmtDay(event.date).slice(0, 5)} · {event.title}
+          </p>
+          <p className="calendar-time-note">
+            {scheduleLabel(event)}
+          </p>
+        </div>
+      ))}
     </div>
   );
 }

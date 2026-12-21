@@ -35,7 +35,7 @@
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url("/fonts/font-1.ttf") format("truetype");
+  src: url("/fonts/latin-vn-1.woff2") format("woff2");
 }
 
 @font-face {
@@ -43,7 +43,7 @@
   font-style: normal;
   font-weight: 500;
   font-display: swap;
-  src: url("/fonts/font-2.ttf") format("truetype");
+  src: url("/fonts/latin-vn-2.woff2") format("woff2");
 }
 
 @font-face {
@@ -51,5 +51,5 @@
   font-style: normal;
   font-weight: 600;
   font-display: swap;
-  src: url("/fonts/font-3.ttf") format("truetype");
+  src: url("/fonts/latin-vn-3.woff2") format("woff2");
 }

@@ -1,6 +1,6 @@
 # Tài nguyên minh họa
 
-Ảnh và âm nhạc dưới đây là nội dung mẫu cho giao diện thiệp cưới. Các cặp đôi trong ảnh không phải chủ nhân website. Thay bằng ảnh và câu chuyện thật trước khi phát hành thiệp.
+Website sử dụng ảnh cưới của Quang Vượng và Thanh Tâm. Các tài nguyên minh họa cũ được ghi riêng bên dưới.
 
 ## Ảnh Unsplash cũ (không còn dùng trên trang)
 
@@ -37,8 +37,8 @@ Spectral by Production Type (https://github.com/productiontype/Spectral) and Be 
 
 “Váy Cưới” — ERIK x Kai Đinh. File `vaycuoi.mp3` do người dùng trực tiếp cung cấp ngày 03/11/2026, được lưu nguyên bản tại `public/audio/vaycuoi.mp3`, phát qua HTML audio. Thời lượng 223,75 giây. Liên kết nguồn bài hát: https://www.youtube.com/watch?v=Y5VoCfbB6As . Không sử dụng YouTube embed. “Almost in F” ở trên là tài nguyên cũ còn lưu trong source, không được phát trên website.
 
-## Bộ ảnh nháp hiện tại
+## Bộ ảnh cưới của Quang Vượng và Thanh Tâm
 
-20 ảnh do người dùng cung cấp trong thư mục `images-draft`. Bản gốc được giữ nguyên tại máy; website dùng bản WebP trong `public/images/draft`, đã chỉnh hướng EXIF, giới hạn kích thước và bỏ metadata khi xuất. Toàn bộ 20 ảnh xuất hiện một lần trong album; 4 ảnh được dùng thêm cho hero và 6 ảnh cho câu chuyện. Vị trí tạm, không xác nhận danh tính nhân vật hoặc nội dung sự kiện trong ảnh. Danh mục tên gốc và bản web: `src/draftPhotos.js`.
+20 ảnh từ bộ prewedding do hai bạn cung cấp trên Google Drive. Các bản WebP dùng trên website nằm trong `public/images/album/`. Chú thích và điểm lấy khung hình của từng ảnh nằm trong `src/weddingPhotos.js`.
 
 Mèo mướp vàng và rèm cưới thêu hoa nhài được tạo riêng cho thiệp bằng ImageGen.

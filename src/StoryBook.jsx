@@ -1,9 +1,8 @@
 import React, { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Heart, Pause, Play } from "lucide-react";
-import { storyChapters } from "./storyContent";
 import "./storybook.css";
 
-export default function StoryBook({ suspended = false, children }) {
+export default function StoryBook({ chapters, preload = true, suspended = false, children }) {
   const [page, setPage] = useState(0);
   const [paused, setPaused] = useState(false);
   const [visible, setVisible] = useState(false);
@@ -29,11 +28,12 @@ export default function StoryBook({ suspended = false, children }) {
       document.removeEventListener("visibilitychange", visibility);
     };
   }, []);
-  const running = !paused && !reduced && visible && pageVisible && !suspended;
+  const lastPage = page === chapters.length - 1;
+  const running = !lastPage && !paused && !reduced && visible && pageVisible && !suspended;
   useEffect(() => {
     if (!running) return;
     const timer = setTimeout(
-      () => setPage((current) => (current + 1) % storyChapters.length),
+      () => setPage((current) => current + 1),
       5000,
     );
     return () => clearTimeout(timer);
@@ -51,13 +51,9 @@ export default function StoryBook({ suspended = false, children }) {
           <br />
           <em>Một đời để viết tiếp.</em>
         </h2>
-        <p>
-          Bản kể thử của chúng mình — những chi tiết và kỷ niệm sẽ được chỉnh
-          lại sau.
-        </p>
       </div>
       <nav className="chapter-navigation" aria-label="Chọn chương câu chuyện">
-        {storyChapters.map((item, i) => (
+        {chapters.map((item, i) => (
           <button
             key={item.id}
             aria-current={i === page ? "page" : undefined}
@@ -79,49 +75,54 @@ export default function StoryBook({ suspended = false, children }) {
         {!reduced && (
           <button
             className="text-button"
-            onClick={() => setPaused((p) => !p)}
+            onClick={() => {
+              if (lastPage) {
+                setPage(0);
+                setPaused(false);
+              } else setPaused((p) => !p);
+            }}
             aria-label={
-              paused ? "Tiếp tục tự chuyển chương" : "Tạm dừng tự chuyển chương"
+              lastPage ? "Đọc lại câu chuyện" : paused ? "Tiếp tục tự chuyển chương" : "Tạm dừng tự chuyển chương"
             }
           >
-            {paused ? <Play size={14} /> : <Pause size={14} />}{" "}
-            {paused ? "Tiếp tục câu chuyện" : "Dừng lại để đọc"}
+            {paused || lastPage ? <Play size={14} /> : <Pause size={14} />}{" "}
+            {lastPage ? "Đọc lại câu chuyện" : paused ? "Tiếp tục câu chuyện" : "Dừng lại để đọc"}
           </button>
         )}
         <span>
           {reduced
             ? "Chọn chương bạn muốn đọc"
-            : paused
+            : lastPage ? "Chương cuối" : paused
               ? "Đang tạm dừng"
               : "Tự chuyển chương mỗi 5 giây"}
         </span>
       </div>
       <div className="story-book" data-reveal>
         <div className="book-image-stack">
-          {storyChapters.map((chapter, i) => (
+          {chapters.map((chapter, i) => (
             <div
               key={chapter.id}
               className={`book-image ${i === page ? "chapter-active" : ""}`}
               aria-hidden={i !== page}
             >
               <img
-                src={chapter.image}
-                alt={`Ảnh nháp cho chương ${i + 1}: ${chapter.label}`}
-                style={{ objectPosition: chapter.position }}
+                src={preload && i <= page + 1 ? chapter.photo.src : undefined}
+                decoding="async"
+                alt={chapter.photo.caption}
+                style={{ objectPosition: chapter.photo.position }}
                 loading="lazy"
               />
               <div className="book-image-shade" />
               <div className="book-image-quote">
                 <Heart size={19} strokeWidth={1} />
                 <p>“{chapter.quote}”</p>
-                <span>ẢNH NHÁP · VỊ TRÍ TẠM</span>
               </div>
             </div>
           ))}
         </div>
         <div className="book-paper">
           <div className="book-chapter-stack">
-            {storyChapters.map((chapter, i) => (
+            {chapters.map((chapter, i) => (
               <article
                 key={chapter.id}
                 className={`book-chapter ${i === page ? "chapter-active" : ""}`}
@@ -131,7 +132,7 @@ export default function StoryBook({ suspended = false, children }) {
               >
                 <span className="eyebrow">
                   CHƯƠNG {String(i + 1).padStart(2, "0")} /{" "}
-                  {String(storyChapters.length).padStart(2, "0")}
+                  {String(chapters.length).padStart(2, "0")}
                 </span>
                 <h3>{chapter.title}</h3>
                 <p className="chapter-subtitle">{chapter.subtitle}</p>
@@ -148,7 +149,7 @@ export default function StoryBook({ suspended = false, children }) {
               className="text-button"
               onClick={() =>
                 selectChapter(
-                  (page + storyChapters.length - 1) % storyChapters.length,
+                  (page + chapters.length - 1) % chapters.length,
                 )
               }
               aria-label="Chương trước"
@@ -158,11 +159,11 @@ export default function StoryBook({ suspended = false, children }) {
             </button>
             <span>
               {String(page + 1).padStart(2, "0")} /{" "}
-              {String(storyChapters.length).padStart(2, "0")}
+              {String(chapters.length).padStart(2, "0")}
             </span>
             <button
               className="text-button"
-              onClick={() => selectChapter((page + 1) % storyChapters.length)}
+              onClick={() => selectChapter((page + 1) % chapters.length)}
               aria-label="Chương tiếp theo"
             >
               Viết tiếp

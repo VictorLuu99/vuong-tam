@@ -39,8 +39,10 @@
 .roaming-cat-area {
   --pet-size: clamp(74px, 8vw, 118px);
   position: fixed;
-  inset: max(76px, env(safe-area-inset-top)) calc(54px + var(--pet-size))
-    calc(max(12px, env(safe-area-inset-bottom)) + var(--pet-size)) 54px;
+  left: 54px;
+  right: calc(54px + var(--pet-size));
+  bottom: max(2px, env(safe-area-inset-bottom));
+  height: var(--pet-size);
   z-index: 14;
   pointer-events: none;
   user-select: none;
@@ -53,7 +55,18 @@
 .roaming-cat { position: relative; width: var(--pet-size); }
 .roaming-cat .wedding-cat { --cat-size: var(--pet-size); }
 .roaming-cat.faces-left .wedding-cat { transform: scaleX(-1); }
-.cat-run { animation: cat-gait .42s steps(1) infinite; }
+.cat-walk { animation: cat-gait .88s steps(1) infinite; }
+.cat-scratch-head, .cat-scratch-ear {
+  background-image: url("/images/golden-tabby-grooming.webp");
+  background-size: 200% 200%;
+  background-position: 0 0;
+  animation: cat-scratch .8s steps(1) infinite;
+}
+.cat-scratch-ear { background-position-y: 100%; animation-duration: .64s; }
+@keyframes cat-scratch {
+  0%, 100% { background-position-x: 0%; }
+  50% { background-position-x: 100%; }
+}
 .cat-speech {
   position: absolute;
   bottom: 100%;

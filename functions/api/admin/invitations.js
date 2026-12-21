@@ -13,7 +13,7 @@ export async function onRequest({ request, env }) {
     return reply({ error: "Khóa quản trị không đúng." }, 401);
 
   if (request.method === "GET") {
-    const { results } = await env.DB.prepare("SELECT id, kind, name FROM invitations ORDER BY rowid DESC").all();
+    const { results } = await env.DB.prepare("SELECT id, kind, name, side FROM invitations ORDER BY rowid DESC").all();
     return reply(results);
   }
   if (!["POST", "PUT"].includes(request.method)) return reply({ error: "Phương thức không hợp lệ." }, 405);
@@ -22,15 +22,18 @@ export async function onRequest({ request, env }) {
   if (!name || name.length > 180 || !["friend", "group"].includes(data.kind))
     return reply({ error: "Vui lòng kiểm tra tên và loại người nhận." }, 400);
 
-  const kind = data.kind;
+  const { kind, side } = data;
+  if (side !== undefined && !["both", "groom", "bride"].includes(side))
+    return reply({ error: "Vui lòng chọn phiên bản thiệp." }, 400);
   if (request.method === "PUT") {
     if (typeof data.id !== "string") return reply({ error: "Thiếu mã người nhận." }, 400);
-    const result = await env.DB.prepare("UPDATE invitations SET name=?, kind=? WHERE id=?")
-      .bind(name, kind, data.id).run();
-    if (!result.meta.changes) return reply({ error: "Không tìm thấy người nhận." }, 404);
-    return reply({ id: data.id, name, kind });
+    const result = await env.DB.prepare("UPDATE invitations SET name=?, kind=?, side=COALESCE(?, side) WHERE id=? RETURNING id, name, kind, side")
+      .bind(name, kind, side ?? null, data.id).first();
+    if (!result) return reply({ error: "Không tìm thấy người nhận." }, 404);
+    return reply(result);
   }
   const id = crypto.randomUUID();
-  await env.DB.prepare("INSERT INTO invitations (id, name, kind) VALUES (?, ?, ?)").bind(id, name, kind).run();
-  return reply({ id, name, kind }, 201);
+  await env.DB.prepare("INSERT INTO invitations (id, name, kind, side) VALUES (?, ?, ?, ?)")
+    .bind(id, name, kind, side ?? "both").run();
+  return reply({ id, name, kind, side: side ?? "both" }, 201);
 }

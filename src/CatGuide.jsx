@@ -15,11 +15,17 @@ export function CatGuide({ href, children, hero = false }) {
   );
 }
 
-const greetings = [
+const restingActivities = [
   ["smile", "Mừng bạn đến chung vui!"],
+  ["scratch-head"],
+  ["eat"],
   ["tears", "Đến đoạn trao nhẫn là mèo rưng rưng…"],
   ["eat", "Cho mèo xin một miếng bánh cưới nhé!"],
+  ["scratch-ear"],
+  ["smile"],
   ["smile", "Chụp với cô dâu một tấm nha!"],
+  ["scratch-head"],
+  ["scratch-ear"],
   ["sit", "Suỵt… chú rể sắp nói lời thề!"],
 ];
 
@@ -31,44 +37,45 @@ export function RoamingCat() {
 
   useLayoutEffect(() => {
     const area = path.current;
-    let x = 10, y = 90;
+    let x = 10;
+    let direction = 1;
     let stops = 0;
     let animation;
 
     // Percentage transforms keep the route inside the visible area after a resize.
-    gsap.set(area, { xPercent: x, yPercent: y });
+    gsap.set(area, { xPercent: x });
     function wander() {
-      const nextX = x < 50 ? gsap.utils.random(55, 100) : gsap.utils.random(0, 45);
-      const nextY = (y + gsap.utils.random(20, 80)) % 100;
-      const distance = Math.hypot(
-        (nextX - x) * area.offsetWidth / 100,
-        (nextY - y) * area.offsetHeight / 100,
-      );
-      setLeftward(nextX < x);
-      setPose("run");
+      const width = Math.max(1, area.offsetWidth);
+      const stride = Math.min(gsap.utils.random(68, 180), width * 0.55) / width * 100;
+      if (x + direction * stride > 100 || x + direction * stride < 0) direction *= -1;
+      const nextX = gsap.utils.clamp(0, 100, x + direction * stride);
+      const distance = Math.abs(nextX - x) * width / 100;
+      setLeftward(direction < 0);
+      setPose("walk");
       setSpeech("");
       x = nextX;
-      y = nextY;
       animation = gsap.to(area, {
         xPercent: x,
-        yPercent: y,
-        duration: gsap.utils.clamp(1.6, 6, distance / 185),
+        duration: Math.max(1.4, distance / 48),
         ease: "sine.inOut",
         onComplete: rest,
       });
     }
     function rest() {
-      const speaks = stops % 2 === 0;
-      const [mood, line] = greetings[Math.floor(stops / 2) % greetings.length];
-      setPose(speaks ? mood : "sit");
-      setSpeech(speaks ? line : "");
+      const [mood, line = ""] = restingActivities[stops % restingActivities.length];
+      setPose(mood);
+      setSpeech(line);
       stops += 1;
-      animation = gsap.delayedCall(speaks ? 3.4 : gsap.utils.random(1.5, 3), wander);
+      animation = gsap.delayedCall(gsap.utils.random(3.5, 5), () => {
+        setPose("sit");
+        setSpeech("");
+        animation = gsap.delayedCall(gsap.utils.random(4, 8), wander);
+      });
     }
     function onVisibility() {
       animation.paused(document.hidden);
     }
-    animation = gsap.delayedCall(0.45, wander);
+    rest();
     onVisibility();
     document.addEventListener("visibilitychange", onVisibility);
     return () => {

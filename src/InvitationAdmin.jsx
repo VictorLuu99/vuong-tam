@@ -1,14 +1,10 @@
 import React, { useState } from "react";
+import { editions, inviteUrl } from "./invitations";
 import "./invitation-admin.css";
 
 const endpoint = "/api/admin/invitations";
-const blank = { name: "", kind: "friend" };
-
-function inviteUrl({ name, kind }) {
-  const url = new URL("/", window.location.origin);
-  url.searchParams.set(kind, name);
-  return url.href;
-}
+const blank = { name: "", kind: "friend", side: "both" };
+const linkFor = row => inviteUrl(row, window.location.origin);
 
 export default function InvitationAdmin() {
   const [token, setToken] = useState("");
@@ -47,6 +43,11 @@ export default function InvitationAdmin() {
     <form onSubmit={submit}><fieldset disabled={busy}>
       {rows === null ? <label>Khóa quản trị<input type="password" required value={token} onChange={e => setToken(e.target.value)} /></label>
         : <>
+          <label>Phiên bản thiệp<select value={draft.side} onChange={e => setDraft({ ...draft, side: e.target.value })}>
+            {Object.entries(editions).map(([key, edition]) => (
+              <option key={key} value={key}>{edition.label}</option>
+            ))}
+          </select></label>
           <label>Loại người nhận<select value={draft.kind} onChange={e => setDraft({ ...draft, kind: e.target.value })}>
             <option value="friend">Cá nhân</option><option value="group">Nhóm, công ty, tổ chức</option>
           </select></label>
@@ -60,10 +61,10 @@ export default function InvitationAdmin() {
     {rows !== null && <section><h2>Thiệp đã lưu ({rows.length})</h2>
       <ul>{rows.map(row => <li key={row.id}>
         <strong>{row.name}</strong>
-        <span>{row.kind === "friend" ? "Cá nhân" : "Tập thể"}</span>
-        <a href={inviteUrl(row)}>Mở thiệp</a>
+        <span>{editions[row.side].label} · {row.kind === "friend" ? "Cá nhân" : "Tập thể"}</span>
+        <a href={linkFor(row)}>Mở thiệp</a>
         <button disabled={busy} onClick={async () => {
-          try { await navigator.clipboard.writeText(inviteUrl(row)); setMessage("Đã sao chép link của " + row.name + "."); }
+          try { await navigator.clipboard.writeText(linkFor(row)); setMessage("Đã sao chép link của " + row.name + "."); }
           catch { setMessage("Bạn có thể sao chép địa chỉ từ liên kết Mở thiệp."); }
         }}>Sao chép link</button>
         <button disabled={busy} onClick={() => { setDraft(row); setMessage(""); window.scrollTo(0, 0); }}>Sửa</button>
